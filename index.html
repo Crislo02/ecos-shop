@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ecos Shop · Auriculares, parlantes y accesorios</title>
+<meta name="description" content="Ecos Shop: auriculares Ecos Pro 2, parlantes y accesorios para iPhone. Envío gratis a todo el país, 6 cuotas sin interés y 20% OFF por transferencia.">
+<meta property="og:title" content="Ecos Shop">
+<meta property="og:description" content="Envío gratis a todo el país · 6 cuotas sin interés · 20% OFF por transferencia">
+<meta property="og:image" content="img/banner-pc.jpg">
+<meta name="theme-color" content="#14213D">
+<link rel="icon" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/favicon.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="topbar"><div class="mq"><span>Envío gratis a todo el país</span><span>Hasta 6 cuotas sin interés</span><span>20% OFF pagando por transferencia</span><span>Llevando 2: 15% OFF · Llevando 3 o más: 20% OFF</span></div></div>
+
+<header class="header">
+  <div class="wrap header-in">
+    <a href="#" class="logo" aria-label="Ecos Shop, inicio"><img src="img/logo.png" alt="Ecos"></a>
+    <nav class="nav" id="nav"></nav>
+    <button class="cart-btn" id="cartBtn" aria-label="Abrir carrito">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg>
+      <span class="badge" id="cartCount" hidden>0</span>
+    </button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <picture>
+      <source media="(max-width: 640px)" srcset="img/banner-cel.jpg">
+      <img src="img/banner-pc.jpg" alt="Promos de Fiestas en Ecos">
+    </picture>
+  </section>
+
+  <section class="perks wrap">
+    <div><strong>Envío gratis</strong><span>a todo el país</span></div>
+    <div><strong>6 cuotas</strong><span>sin interés</span></div>
+    <div><strong>20% OFF</strong><span>por transferencia</span></div>
+    <div><strong>Atención</strong><span>por WhatsApp</span></div>
+  </section>
+
+  <section class="wrap" id="catalogo">
+    <div class="filters" id="filters"></div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section class="how wrap">
+    <h2>¿Cómo comprar?</h2>
+    <ol>
+      <li><strong>Elegí tus productos</strong> y sumalos al carrito.</li>
+      <li><strong>Completá tus datos</strong> y elegí cómo querés pagar.</li>
+      <li><strong>Enviá el pedido por WhatsApp.</strong> Te respondemos para confirmar stock, pago y envío.</li>
+    </ol>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap foot-in">
+    <img src="img/logo-blanco.png" alt="Ecos" class="foot-logo">
+    <div>
+      <h4>Contacto</h4>
+      <p id="footContact"></p>
+    </div>
+    <div>
+      <h4>Importante</h4>
+      <p>Envíos a todo el país por Correo Argentino. Efectivo solo en San Juan.</p>
+    </div>
+  </div>
+  <div class="legal">© <span id="year"></span> Ecos Shop · San Juan, Argentina</div>
+</footer>
+
+<!-- Ficha de producto -->
+<div class="modal" id="productModal" hidden>
+  <div class="modal-bg" data-close></div>
+  <div class="modal-box product-box" role="dialog" aria-modal="true">
+    <button class="x" data-close aria-label="Cerrar">×</button>
+    <div id="productBody"></div>
+  </div>
+</div>
+
+<!-- Carrito y checkout -->
+<aside class="drawer" id="drawer" hidden>
+  <div class="modal-bg" data-close-drawer></div>
+  <div class="drawer-box" role="dialog" aria-modal="true">
+    <div class="drawer-head">
+      <button class="back" id="backBtn" hidden aria-label="Volver">‹</button>
+      <h3 id="drawerTitle">Tu carrito</h3>
+      <button class="x" data-close-drawer aria-label="Cerrar">×</button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+    <div class="drawer-foot" id="drawerFoot"></div>
+  </div>
+</aside>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="config.js"></script>
+<script src="productos.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

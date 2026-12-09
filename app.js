@@ -1,0 +1,330 @@
+/* Ecos Shop — tienda estática con pedidos por WhatsApp */
+(function () {
+  "use strict";
+  const C = window.CONFIG;
+  const PRODS = window.PRODUCTOS.filter(p => p.visible !== false);
+  const byId = Object.fromEntries(PRODS.map(p => [p.id, p]));
+  const $ = (s, el = document) => el.querySelector(s);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const money = n => "$" + Math.round(n).toLocaleString("es-AR");
+  const slug = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const COLOR_HEX = { rojo: "#c8202f", negro: "#1d1d1f", azul: "#1f4fa8", verde: "#2f7d4b", blanco: "#f4f4f4", turquesa: "#2ab3b1", rosa: "#f2a1b8", gris: "#8a8f98", camuflado: "linear-gradient(135deg,#4b5a3a 0 33%,#7b7b55 33% 66%,#2f3626 66%)" };
+  const PROVINCIAS = ["Buenos Aires", "CABA", "Catamarca", "Chaco", "Chubut", "Córdoba", "Corrientes", "Entre Ríos", "Formosa", "Jujuy", "La Pampa", "La Rioja", "Mendoza", "Misiones", "Neuquén", "Río Negro", "Salta", "San Luis", "Santa Cruz", "Santa Fe", "Santiago del Estero", "Tierra del Fuego", "Tucumán"];
+  const DEPTOS_SJ = ["Capital", "Rivadavia", "Santa Lucía", "Chimbas", "Rawson", "Pocito", "Rivadavia", "9 de Julio", "25 de Mayo", "Albardón", "Angaco", "Calingasta", "Caucete", "Iglesia", "Jáchal", "San Martín", "Sarmiento", "Ullum", "Valle Fértil", "Zonda"].filter((v, i, a) => a.indexOf(v) === i);
+
+  // ---------- Precios ----------
+  const transf = p => p * (1 - C.descuentoTransferencia);
+  const qtyRate = units => (C.descuentoCantidad.find(r => units >= r.desde) || { descuento: 0 }).descuento;
+
+  function priceBlock(p, big) {
+    if (p.precio == null) return `<div class="ask">Consultá el precio</div><div class="pcard">Te pasamos precio y stock por WhatsApp</div>`;
+    const cuota = p.precio / C.cuotasSinInteres;
+    return `<div class="pbox"><div class="big">${money(transf(p.precio))}</div><div class="lbl">pagando por transferencia</div></div>
+      <div class="pcard">Con tarjeta: <b>${money(p.precio)}</b>${p.antes ? `<s>${money(p.antes)}</s>` : ""}<br>${C.cuotasSinInteres} cuotas sin interés de <b>${money(cuota)}</b></div>`;
+  }
+  const cover = (p, color) => {
+    const c = color && p.colores ? p.colores.find(x => x.nombre === color) : null;
+    return (c ? c.imagenes[0] : p.imagenes[0]) || "";
+  };
+  const imgTag = (src, alt) => src ? `<img src="${esc(src)}" alt="${esc(alt)}" loading="lazy">` : `<div class="nophoto">ecos.</div>`;
+  const offPct = p => p.antes && p.precio ? Math.round((1 - p.precio / p.antes) * 100) : 0;
+
+  // ---------- Catálogo ----------
+  const CATS = [...new Set(PRODS.map(p => p.categoria))];
+  let filtro = "Todos";
+
+  function renderNav() {
+    $("#nav").innerHTML = CATS.map(c => `<a href="#cat-${slug(c)}" data-cat="${esc(c)}">${esc(c)}</a>`).join("");
+    $("#nav").onclick = e => { const a = e.target.closest("a"); if (!a) return; e.preventDefault(); setFiltro("Todos"); document.getElementById("cat-" + slug(a.dataset.cat))?.scrollIntoView({ behavior: "smooth" }); };
+  }
+  function setFiltro(f) { filtro = f; renderFilters(); renderGrid(); }
+  function renderFilters() {
+    $("#filters").innerHTML = ["Todos", ...CATS].map(c => `<button class="chip ${c === filtro ? "on" : ""}" data-f="${esc(c)}">${esc(c)}</button>`).join("");
+  }
+  function card(p) {
+    const off = offPct(p);
+    const tag = !p.stock ? `<span class="tag out">Sin stock</span>` : off ? `<span class="tag">${off}% OFF</span>` : "";
+    const dots = p.colores ? `<div class="dots">${p.colores.map(c => `<i title="${esc(c.nombre)}" style="background:${COLOR_HEX[c.nombre.toLowerCase()] || "#ccc"}"></i>`).join("")}</div>` : "";
+    return `<article class="card" data-id="${p.id}">
+      <div class="ph">${imgTag(cover(p), p.nombre)}${tag}</div>
+      <div class="info"><h3>${esc(p.nombre)}</h3>${dots}${priceBlock(p)}
+      <button class="btn" ${p.stock ? "" : "disabled"}>${p.stock ? "Ver producto" : "Sin stock"}</button></div></article>`;
+  }
+  function renderGrid() {
+    const cats = filtro === "Todos" ? CATS : [filtro];
+    $("#grid").innerHTML = cats.map(c => {
+      const ps = PRODS.filter(p => p.categoria === c).sort((a, b) => (b.destacado ? 1 : 0) - (a.destacado ? 1 : 0));
+      return `<h2 class="cat-title" id="cat-${slug(c)}">${esc(c)}</h2><div class="cards">${ps.map(card).join("")}</div>`;
+    }).join("");
+  }
+
+  // ---------- Ficha de producto ----------
+  let cur = null;
+  function openProduct(id, push = true) {
+    const p = byId[id]; if (!p) return;
+    cur = { p, color: p.colores ? p.colores[0].nombre : null, qty: 1, img: 0 };
+    drawProduct();
+    $("#productModal").hidden = false; document.body.style.overflow = "hidden";
+    if (push) history.replaceState(null, "", "#producto/" + id);
+  }
+  function closeProduct() {
+    $("#productModal").hidden = true; document.body.style.overflow = "";
+    if (location.hash.startsWith("#producto/")) history.replaceState(null, "", location.pathname + location.search);
+  }
+  function drawProduct() {
+    const { p, color, qty, img } = cur;
+    const imgs = (color && p.colores ? p.colores.find(c => c.nombre === color).imagenes : p.imagenes);
+    const colors = p.colores ? `<div class="opt-lbl">Color: ${esc(color)}</div><div class="colors">${p.colores.map(c =>
+      `<button class="color ${c.nombre === color ? "on" : ""}" data-color="${esc(c.nombre)}"><i style="background:${COLOR_HEX[c.nombre.toLowerCase()] || "#ccc"}"></i>${esc(c.nombre)}</button>`).join("")}</div>` : "";
+    $("#productBody").innerHTML = `<div class="pd">
+      <div><div class="gal-main">${imgTag(imgs[img] || imgs[0], p.nombre)}</div>
+        ${imgs.length > 1 ? `<div class="thumbs">${imgs.map((s, i) => `<img src="${esc(s)}" data-i="${i}" class="${i === img ? "on" : ""}" alt="">`).join("")}</div>` : ""}</div>
+      <div><div class="small">${esc(p.categoria)}</div><h2>${esc(p.nombre)}</h2>
+        ${priceBlock(p, true)}${colors}
+        <div class="buy"><div class="qty"><button data-q="-1" aria-label="Menos">−</button><span>${qty}</span><button data-q="1" aria-label="Más">+</button></div>
+          <button class="btn" id="addBtn" ${p.stock ? "" : "disabled"}>${p.stock ? "Agregar al carrito" : "Sin stock"}</button></div>
+        <div class="promo">Llevando 2: <b>15% OFF</b> · Llevando 3 o más: <b>20% OFF</b> en toda la tienda. Envío gratis a todo el país.</div>
+        ${p.descripcion ? `<div class="desc">${p.descripcion}</div>` : ""}</div></div>`;
+  }
+  $("#productModal").addEventListener("click", e => {
+    if (e.target.closest("[data-close]")) return closeProduct();
+    const c = e.target.closest("[data-color]"); if (c) { cur.color = c.dataset.color; cur.img = 0; return drawProduct(); }
+    const t = e.target.closest("[data-i]"); if (t) { cur.img = +t.dataset.i; return drawProduct(); }
+    const q = e.target.closest("[data-q]"); if (q) { cur.qty = Math.max(1, Math.min(20, cur.qty + +q.dataset.q)); return drawProduct(); }
+    if (e.target.closest("#addBtn")) { addToCart(cur.p.id, cur.color, cur.qty); closeProduct(); openDrawer(); }
+  });
+
+  // ---------- Carrito ----------
+  const KEY = "ecosCarrito", FKEY = "ecosDatos";
+  let cart = load(KEY, []).filter(l => byId[l.id]);
+  let form = load(FKEY, {});
+  function load(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch { return d; } }
+  function save() { localStorage.setItem(KEY, JSON.stringify(cart)); localStorage.setItem(FKEY, JSON.stringify(form)); updateBadge(); }
+  function addToCart(id, color, qty) {
+    const key = id + "|" + (color || "");
+    const l = cart.find(x => x.key === key);
+    if (l) l.qty = Math.min(20, l.qty + qty); else cart.push({ key, id, color, qty });
+    save(); toast("Agregado al carrito");
+  }
+  function updateBadge() {
+    const n = cart.reduce((a, l) => a + l.qty, 0);
+    $("#cartCount").hidden = !n; $("#cartCount").textContent = n;
+  }
+  function totals(metodo) {
+    const units = cart.reduce((a, l) => a + (byId[l.id].precio == null ? 0 : l.qty), 0);
+    const sub = cart.reduce((a, l) => a + (byId[l.id].precio || 0) * l.qty, 0);
+    const pending = cart.some(l => byId[l.id].precio == null);
+    const rate = qtyRate(units);
+    const dCant = sub * rate;
+    const base = sub - dCant;
+    const payRate = metodo === "transferencia" ? C.descuentoTransferencia : metodo === "efectivo" ? C.descuentoEfectivo : 0;
+    const dPago = base * payRate;
+    return { units, sub, rate, dCant, base, payRate, dPago, total: base - dPago, pending };
+  }
+
+  let view = "cart"; // cart | checkout
+  function openDrawer(v = "cart") { view = v; $("#drawer").hidden = false; document.body.style.overflow = "hidden"; drawDrawer(); }
+  function closeDrawer() { $("#drawer").hidden = true; document.body.style.overflow = ""; }
+  function drawDrawer() {
+    $("#backBtn").hidden = view !== "checkout";
+    $("#drawerTitle").textContent = view === "cart" ? "Tu carrito" : "Finalizar pedido";
+    view === "cart" ? drawCart() : drawCheckout();
+  }
+  function lineHTML(l, editable) {
+    const p = byId[l.id];
+    return `<div class="line"><img src="${esc(cover(p, l.color))}" alt="">
+      <div><div class="n">${esc(p.nombre)}</div>${l.color ? `<div class="v">Color: ${esc(l.color)}</div>` : ""}
+      ${editable ? `<div class="qty" style="margin-top:6px"><button data-lq="-1" data-k="${esc(l.key)}">−</button><span>${l.qty}</span><button data-lq="1" data-k="${esc(l.key)}">+</button></div>
+        <button class="rm" data-rm="${esc(l.key)}">Quitar</button>` : `<div class="v">Cantidad: ${l.qty}</div>`}</div>
+      <div class="p">${p.precio == null ? "A confirmar" : money(p.precio * l.qty)}</div></div>`;
+  }
+  function drawCart() {
+    if (!cart.length) {
+      $("#drawerBody").innerHTML = `<div class="empty">Tu carrito está vacío.<br><br><button class="btn ghost" data-close-drawer>Ver productos</button></div>`;
+      $("#drawerFoot").innerHTML = ""; return;
+    }
+    const t = totals("transferencia"), tc = totals("credito");
+    const next = C.descuentoCantidad.slice().reverse().find(r => t.units < r.desde);
+    $("#drawerBody").innerHTML = cart.map(l => lineHTML(l, true)).join("") +
+      (next ? `<div class="promo">Sumá ${next.desde - t.units} producto${next.desde - t.units > 1 ? "s" : ""} más y obtené <b>${next.descuento * 100}% OFF</b> en todo el carrito.</div>` : `<div class="promo">¡Tenés <b>${t.rate * 100}% OFF</b> por cantidad!</div>`);
+    $("#drawerFoot").innerHTML = `
+      ${t.rate ? `<div class="tot disc"><span>Descuento por cantidad (${t.rate * 100}%)</span><span>−${money(t.dCant)}</span></div>` : ""}
+      <div class="tbox"><div class="lbl">Total pagando por transferencia</div><div class="big">${money(t.total)}</div>
+      <div class="small">Con tarjeta: ${money(tc.total)} · ${C.cuotasSinInteres} cuotas sin interés de ${money(tc.total / C.cuotasSinInteres)}</div></div>
+      ${t.pending ? `<div class="small" style="margin-bottom:8px">Hay productos con precio a confirmar: te lo pasamos por WhatsApp.</div>` : ""}
+      <div class="small" style="margin-bottom:10px">Envío gratis a todo el país.</div>
+      <button class="btn block" id="toCheckout">Continuar</button>`;
+  }
+
+  // ---------- Checkout ----------
+  const METODOS = [
+    { id: "transferencia", n: "Transferencia bancaria", s: () => `${C.descuentoTransferencia * 100}% OFF` },
+    { id: "efectivo", n: "Efectivo", s: () => `${C.descuentoEfectivo * 100}% OFF · solo en San Juan` },
+    { id: "debito", n: "Tarjeta de débito", s: () => "Te enviamos un link de pago" },
+    { id: "credito", n: `Tarjeta de crédito`, s: () => `Hasta ${C.cuotasSinInteres} cuotas sin interés` },
+    { id: "mercadopago", n: "Mercado Pago", s: () => "Dinero en cuenta o tarjeta, con link de pago" },
+  ];
+  const fv = k => form[k] ?? "";
+  const inp = (k, label, attrs = "") => `<div class="field" data-f="${k}"><label for="f_${k}">${label}</label><input id="f_${k}" name="${k}" value="${esc(fv(k))}" ${attrs}></div>`;
+  const choice = (name, val, title, sub, amt, off, red) => `<label class="choice ${fv(name) === val ? "on" : ""} ${off ? "off" : ""}">
+      <input type="radio" name="${name}" value="${val}" ${fv(name) === val ? "checked" : ""} ${off ? "disabled" : ""}>
+      <span><b>${title}</b>${sub ? `<small>${sub}</small>` : ""}</span>${amt ? `<span class="amt ${red ? "red" : ""}">${amt}</span>` : ""}</label>`;
+
+  function drawCheckout() {
+    const sj = fv("zona") === "sanjuan", otra = fv("zona") === "otra";
+    if (!sj && form.pago === "efectivo") form.pago = "";
+    let entrega = "";
+    if (sj) {
+      entrega = `<div class="choices">${choice("entregaSJ", "retiro", "Retiro", C.sanJuan.retiro)}${choice("entregaSJ", "envio", C.sanJuan.envio, "Te lo llevamos")}</div>`;
+      if (fv("entregaSJ") === "envio") entrega += `<div style="margin-top:10px">${inp("calle", "Calle y número", 'autocomplete="street-address"')}
+        <div class="field" data-f="depto"><label for="f_depto">Departamento</label><select id="f_depto" name="depto"><option value="">Elegí…</option>${DEPTOS_SJ.map(d => `<option ${fv("depto") === d ? "selected" : ""}>${d}</option>`).join("")}</select></div>
+        ${inp("barrio", "Barrio / referencias (opcional)")}</div>`;
+    } else if (otra) {
+      entrega = `<div class="choices">${choice("envioTipo", "domicilio", "Envío a domicilio", "Correo Argentino · gratis")}${choice("envioTipo", "sucursal", "Retiro en sucursal del Correo", "Correo Argentino · gratis")}</div>
+        <div style="margin-top:10px">${inp("dni", "DNI (lo pide el correo)", 'inputmode="numeric" maxlength="10"')}
+        <div class="field" data-f="provincia"><label for="f_provincia">Provincia</label><select id="f_provincia" name="provincia"><option value="">Elegí…</option>${PROVINCIAS.map(d => `<option ${fv("provincia") === d ? "selected" : ""}>${d}</option>`).join("")}</select></div>
+        <div class="row2">${inp("localidad", "Localidad / ciudad", 'autocomplete="address-level2"')}${inp("cp", "Código postal", 'inputmode="text" maxlength="8" autocomplete="postal-code"')}</div>
+        <div class="row3">${inp("calle", "Calle", 'autocomplete="address-line1"')}${inp("numero", "Número", 'inputmode="numeric"')}${inp("piso", "Piso/Depto")}</div>
+        ${inp("referencia", "Entre calles / referencias (opcional)")}</div>`;
+    }
+    const pagos = METODOS.map(m => {
+      const t = totals(m.id), off = m.id === "efectivo" && !sj;
+      const amt = t.sub ? money(t.total) : "";
+      const sub = m.id === "credito" && t.sub ? `${C.cuotasSinInteres} cuotas sin interés de ${money(t.total / C.cuotasSinInteres)}` : m.s();
+      return choice("pago", m.id, m.n, off ? "Solo disponible en San Juan" : sub, amt, off, t.payRate > 0);
+    }).join("");
+
+    $("#drawerBody").innerHTML = `<form id="ck" novalidate>
+      <div class="step">Tu pedido</div>${cart.map(l => lineHTML(l, false)).join("")}
+      <div class="step">1 · Tus datos</div>
+      ${inp("nombre", "Nombre y apellido", 'autocomplete="name"')}
+      ${inp("tel", "Teléfono / WhatsApp", 'inputmode="tel" autocomplete="tel" placeholder="Ej: 264 512 3456"')}
+      <div class="step">2 · ¿Dónde estás?</div>
+      <div class="seg">${choice("zona", "sanjuan", "San Juan")}${choice("zona", "otra", "Otra provincia")}</div>
+      <div style="margin-top:10px">${entrega}</div>
+      <div class="step">3 · ¿Cómo querés pagar?</div>
+      <div class="choices">${pagos}</div>
+      <div class="step">4 · Comentarios (opcional)</div>
+      <div class="field" data-f="nota"><textarea id="f_nota" name="nota" rows="3" placeholder="Horario para recibir, nota de regalo, consultas…">${esc(fv("nota"))}</textarea></div>
+      <p class="errmsg" id="err" hidden></p></form>`;
+    drawCheckoutFoot();
+  }
+  function drawCheckoutFoot() {
+    const m = form.pago || "transferencia";
+    const t = totals(m), mo = METODOS.find(x => x.id === m);
+    $("#drawerFoot").innerHTML = `
+      <div class="tot"><span>Subtotal</span><span>${money(t.sub)}</span></div>
+      ${t.rate ? `<div class="tot disc"><span>Descuento por cantidad (${t.rate * 100}%)</span><span>−${money(t.dCant)}</span></div>` : ""}
+      ${t.payRate ? `<div class="tot disc"><span>Descuento ${mo.n.toLowerCase()} (${t.payRate * 100}%)</span><span>−${money(t.dPago)}</span></div>` : ""}
+      <div class="tot"><span>Envío</span><span>Gratis</span></div>
+      <div class="tot main"><span>Total${form.pago ? "" : " por transferencia"}</span><span>${money(t.total)}${t.pending ? " + a confirmar" : ""}</span></div>
+      <button class="btn wa block" id="sendWa" style="margin-top:10px">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.6.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2s.2-1.1.2-1.2-.2-.2-.4-.3z"/></svg>
+        Enviar pedido por WhatsApp</button>
+      <div class="small" style="text-align:center;margin-top:6px">Te respondemos para confirmar stock, pago y envío.</div>`;
+  }
+
+  function validate() {
+    const req = ["nombre", "tel", "zona", "pago"];
+    if (form.zona === "sanjuan") { req.push("entregaSJ"); if (form.entregaSJ === "envio") req.push("calle", "depto"); }
+    if (form.zona === "otra") req.push("envioTipo", "dni", "provincia", "localidad", "cp", "calle", "numero");
+    const bad = req.filter(k => !String(form[k] || "").trim());
+    if (form.tel && String(form.tel).replace(/\D/g, "").length < 8) bad.push("tel");
+    if (form.zona === "otra" && form.cp && !/^(\d{4}|[A-Za-z]\d{4}[A-Za-z]{3})$/.test(form.cp.trim())) bad.push("cp");
+    if (form.zona === "otra" && form.dni && !/^\d{7,8}$/.test(form.dni.replace(/\D/g, ""))) bad.push("dni");
+    if (form.pago === "efectivo" && form.zona !== "sanjuan") bad.push("pago");
+    document.querySelectorAll(".field.err").forEach(f => f.classList.remove("err"));
+    bad.forEach(k => document.querySelector(`.field[data-f="${k}"]`)?.classList.add("err"));
+    const names = { nombre: "nombre", tel: "teléfono", zona: "dónde estás", pago: "forma de pago", entregaSJ: "retiro o envío", calle: "calle", depto: "departamento", envioTipo: "domicilio o sucursal", dni: "DNI", provincia: "provincia", localidad: "localidad", cp: "código postal", numero: "número" };
+    const err = $("#err");
+    if (bad.length) { err.hidden = false; err.textContent = "Revisá: " + [...new Set(bad)].map(k => names[k]).join(", ") + "."; err.scrollIntoView({ behavior: "smooth", block: "center" }); return false; }
+    err.hidden = true; return true;
+  }
+
+  function orderId() {
+    const d = new Date(), p = n => String(n).padStart(2, "0");
+    return `EC-${p(d.getDate())}${p(d.getMonth() + 1)}-${p(d.getHours())}${p(d.getMinutes())}${Math.floor(Math.random() * 90 + 10)}`;
+  }
+  function buildMessage(id) {
+    const t = totals(form.pago), mo = METODOS.find(x => x.id === form.pago);
+    const L = [];
+    L.push(`*Nuevo pedido · Ecos Shop*`, `Pedido N° ${id}`, "", "*Productos*");
+    cart.forEach(l => { const p = byId[l.id]; L.push(`• ${l.qty} x ${p.nombre}${l.color ? ` (${l.color})` : ""} — ${p.precio == null ? "precio a confirmar" : money(p.precio * l.qty)}`); });
+    L.push("", `Subtotal: ${money(t.sub)}`);
+    if (t.rate) L.push(`Descuento por cantidad (${t.rate * 100}%): −${money(t.dCant)}`);
+    if (t.payRate) L.push(`Descuento ${mo.n.toLowerCase()} (${t.payRate * 100}%): −${money(t.dPago)}`);
+    L.push(`Envío: gratis`, `*Total: ${money(t.total)}*${t.pending ? " + productos a confirmar" : ""}`, "");
+    let pago = mo.n;
+    if (form.pago === "credito") pago += ` (hasta ${C.cuotasSinInteres} cuotas sin interés de ${money(t.total / C.cuotasSinInteres)})`;
+    L.push(`*Forma de pago:* ${pago}`);
+    if (form.zona === "sanjuan") {
+      if (form.entregaSJ === "retiro") L.push(`*Entrega:* Retiro en San Juan`);
+      else L.push(`*Entrega:* Envío a domicilio en San Juan`, `Dirección: ${form.calle}, ${form.depto}${form.barrio ? ` (${form.barrio})` : ""}`);
+    } else {
+      L.push(`*Entrega:* ${form.envioTipo === "sucursal" ? "Retiro en sucursal de Correo Argentino" : "Envío a domicilio por Correo Argentino"}`,
+        `Dirección: ${form.calle} ${form.numero}${form.piso ? `, ${form.piso}` : ""}`,
+        `${form.localidad}, ${form.provincia} · CP ${form.cp.toUpperCase()}`);
+      if (form.referencia) L.push(`Referencias: ${form.referencia}`);
+    }
+    L.push("", "*Mis datos*", `Nombre: ${form.nombre}`, `Teléfono: ${form.tel}`);
+    if (form.zona === "otra") L.push(`DNI: ${form.dni}`);
+    if (form.nota) L.push("", `Comentarios: ${form.nota}`);
+    return L.join("\n");
+  }
+  function send() {
+    if (!validate()) return;
+    const num = String(C.whatsapp || "").replace(/\D/g, "");
+    if (!num) { toast("Falta configurar el número de WhatsApp de la tienda"); return; }
+    const id = orderId(), msg = buildMessage(id);
+    if (C.urlRegistroPedidos) {
+      try { fetch(C.urlRegistroPedidos, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ id, form, cart, totales: totals(form.pago), mensaje: msg }) }); } catch (e) { /* no bloquea el pedido */ }
+    }
+    window.open(`https://wa.me/${num}?text=${encodeURIComponent(msg)}`, "_blank");
+    $("#drawerBody").innerHTML = `<div class="empty"><h3 style="color:var(--navy)">¡Listo! Pedido ${id}</h3>
+      <p>Se abrió WhatsApp con tu pedido. Si no se abrió, tocá el botón de abajo.</p>
+      <a class="btn wa" href="https://wa.me/${num}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Abrir WhatsApp</a></div>`;
+    $("#drawerFoot").innerHTML = `<button class="btn ghost block" id="newOrder">Seguir comprando</button>`;
+    cart = []; save();
+  }
+
+  // ---------- Eventos ----------
+  $("#drawer").addEventListener("click", e => {
+    if (e.target.closest("[data-close-drawer]")) return closeDrawer();
+    if (e.target.closest("#backBtn")) { view = "cart"; return drawDrawer(); }
+    if (e.target.closest("#toCheckout")) { view = "checkout"; drawDrawer(); $("#drawerBody").scrollTop = 0; return; }
+    if (e.target.closest("#sendWa")) return send();
+    if (e.target.closest("#newOrder")) return closeDrawer();
+    const q = e.target.closest("[data-lq]");
+    if (q) { const l = cart.find(x => x.key === q.dataset.k); l.qty = Math.max(1, Math.min(20, l.qty + +q.dataset.lq)); save(); return drawCart(); }
+    const r = e.target.closest("[data-rm]");
+    if (r) { cart = cart.filter(x => x.key !== r.dataset.rm); save(); return drawCart(); }
+  });
+  $("#drawer").addEventListener("input", e => {
+    const el = e.target; if (!el.name) return;
+    form[el.name] = el.value; save();
+    el.closest(".field")?.classList.remove("err");
+  });
+  $("#drawer").addEventListener("change", e => {
+    const el = e.target; if (!el.name) return;
+    form[el.name] = el.value; save();
+    if (el.type === "radio" || el.tagName === "SELECT") {
+      const y = $("#drawerBody").scrollTop; drawCheckout(); $("#drawerBody").scrollTop = y;
+    }
+  });
+  $("#filters").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (b) setFiltro(b.dataset.f); });
+  $("#grid").addEventListener("click", e => { const c = e.target.closest(".card"); if (c && byId[c.dataset.id].stock) openProduct(c.dataset.id); });
+  $("#cartBtn").addEventListener("click", () => openDrawer());
+  document.addEventListener("keydown", e => { if (e.key === "Escape") { closeProduct(); closeDrawer(); } });
+  window.addEventListener("hashchange", route);
+  function route() { const m = location.hash.match(/^#producto\/(.+)$/); if (m && byId[m[1]]) openProduct(m[1], false); }
+
+  let tt;
+  function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => (t.hidden = true), 2200); }
+
+  // Footer
+  const num = String(C.whatsapp || "").replace(/\D/g, "");
+  $("#footContact").innerHTML = `${num ? `<a href="https://wa.me/${num}" target="_blank" rel="noopener">WhatsApp</a><br>` : ""}<a href="https://instagram.com/${esc(C.instagram)}" target="_blank" rel="noopener">@${esc(C.instagram)}</a>`;
+  $("#year").textContent = new Date().getFullYear();
+
+  renderNav(); renderFilters(); renderGrid(); updateBadge(); route();
+})();
