@@ -179,7 +179,7 @@
     if (!sj && form.pago === "efectivo") form.pago = "";
     let entrega = "";
     if (sj) {
-      entrega = `<div class="choices">${choice("entregaSJ", "retiro", "Retiro en el local", C.sanJuan.direccionRetiro ? `Sin cargo · ${esc(C.sanJuan.direccionRetiro)}` : C.sanJuan.retiro)}${choice("entregaSJ", "envio", C.sanJuan.envio, C.sanJuan.envioDetalle)}</div>`;
+      entrega = `<div class="choices">${choice("entregaSJ", "retiro", "Retiro en el local", C.sanJuan.direccionRetiro ? `Sin cargo · ${esc(C.sanJuan.direccionRetiro)}` : C.sanJuan.retiro)}${fv("entregaSJ") === "retiro" && C.sanJuan.mapaRetiro ? `<a class="small" style="display:block;margin:2px 0 4px 4px;color:var(--navy)" href="${esc(C.sanJuan.mapaRetiro)}" target="_blank" rel="noopener">Ver ubicación en Google Maps ›</a>` : ""}${choice("entregaSJ", "envio", C.sanJuan.envio, C.sanJuan.envioDetalle)}</div>`;
       if (fv("entregaSJ") === "envio") entrega += `<div style="margin-top:10px">${inp("calle", "Calle y número", 'autocomplete="street-address"')}
         <div class="field" data-f="depto"><label for="f_depto">Departamento</label><select id="f_depto" name="depto"><option value="">Elegí…</option>${DEPTOS_SJ.map(d => `<option ${fv("depto") === d ? "selected" : ""}>${d}</option>`).join("")}</select></div>
         ${inp("barrio", "Barrio / referencias (opcional)")}</div>`;
@@ -267,7 +267,7 @@
     if (form.pago === "credito") pago += ` (hasta ${C.cuotasSinInteres} cuotas sin interés de ${money(t.total / C.cuotasSinInteres)})`;
     L.push(`*Forma de pago:* ${pago}`);
     if (form.zona === "sanjuan") {
-      if (form.entregaSJ === "retiro") L.push(`*Entrega:* Retiro en el local`);
+      if (form.entregaSJ === "retiro") L.push(`*Entrega:* Retiro en el local${C.sanJuan.direccionRetiro ? ` (${C.sanJuan.direccionRetiro})` : ""}`);
       else L.push(`*Entrega:* Uber Moto en San Juan (envío a cotizar)`, `Dirección: ${form.calle}, ${form.depto}${form.barrio ? ` (${form.barrio})` : ""}`);
     } else {
       L.push(`*Entrega:* ${form.envioTipo === "sucursal" ? "Retiro en sucursal de Correo Argentino" : "Envío a domicilio por Correo Argentino"}`,

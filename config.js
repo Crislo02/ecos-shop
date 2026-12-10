@@ -25,7 +25,8 @@ window.CONFIG = {
   // Textos de entrega en San Juan
   sanJuan: {
     retiro: "Retiro sin cargo en nuestro local (te pasamos la dirección y el horario por WhatsApp)",
-    direccionRetiro: "",   // ej: "Av. Libertador 123 oeste, Capital". Vacío = se pasa por WhatsApp
+    direccionRetiro: "Benavidez, J5400 Chimbas, San Juan",
+    mapaRetiro: "https://maps.app.goo.gl/NcgfFmBZex7qC5Kj6",
     envio: "Envío por Uber Moto",
     envioDetalle: "Te cotizamos el envío por WhatsApp según tu dirección",
   },
