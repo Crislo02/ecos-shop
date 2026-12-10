@@ -14,13 +14,14 @@
 
   // ---------- Precios ----------
   const transf = p => p * (1 - C.descuentoTransferencia);
+  const lineTotal = (p, q) => p.pack ? Math.floor(q / p.pack.cantidad) * p.pack.precio + (q % p.pack.cantidad) * p.precio : p.precio * q;
   const qtyRate = units => (C.descuentoCantidad.find(r => units >= r.desde) || { descuento: 0 }).descuento;
 
   function priceBlock(p, big) {
     if (p.precio == null) return `<div class="ask">Consultá el precio</div><div class="pcard">Te pasamos precio y stock por WhatsApp</div>`;
     const cuota = p.precio / C.cuotasSinInteres;
     return `<div class="pbox"><div class="big">${money(transf(p.precio))}</div><div class="lbl">pagando por transferencia</div></div>
-      <div class="pcard">Con tarjeta: <b>${money(p.precio)}</b>${p.antes ? `<s>${money(p.antes)}</s>` : ""}<br>${C.cuotasSinInteres} cuotas sin interés de <b>${money(cuota)}</b></div>`;
+      <div class="pcard">Con tarjeta: <b>${money(p.precio)}</b>${p.antes ? `<s>${money(p.antes)}</s>` : ""}<br>${C.cuotasSinInteres} cuotas sin interés de <b>${money(cuota)}</b></div>${p.pack ? `<div class="pcard" style="color:var(--red);font-weight:600">Llevando ${p.pack.cantidad}: ${money(transf(p.pack.precio))} por transferencia</div>` : ""}`;
   }
   const cover = (p, color) => {
     const c = color && p.colores ? p.colores.find(x => x.nombre === color) : null;
@@ -87,7 +88,7 @@
         <div class="buy"><div class="qty"><button data-q="-1" aria-label="Menos">−</button><span>${qty}</span><button data-q="1" aria-label="Más">+</button></div>
           <button class="btn" id="addBtn" ${ok ? "" : "disabled"}>${ok ? "Agregar al carrito" : "Sin stock"}</button></div>
         ${!ok && colObj ? `<a class="btn wa block" style="margin-bottom:12px" target="_blank" rel="noopener" href="https://wa.me/${String(C.whatsapp).replace(/\D/g, "")}?text=${encodeURIComponent(`Hola! ¿Cuándo les entra el ${p.nombre} en color ${color}?`)}">Consultar por WhatsApp</a>` : ""}
-        <div class="promo">Llevando 2: <b>15% OFF</b> · Llevando 3 o más: <b>20% OFF</b> en toda la tienda. Envío gratis al resto del país.</div>
+        ${p.sinDescuentoCantidad ? "" : `<div class="promo">Llevando 2: <b>15% OFF</b> · Llevando 3 o más: <b>20% OFF</b>. Envío gratis al resto del país.</div>`}
         ${p.descripcion ? `<div class="desc">${p.descripcion}</div>` : ""}</div></div>`;
   }
   $("#productModal").addEventListener("click", e => {
@@ -115,11 +116,13 @@
     $("#cartCount").hidden = !n; $("#cartCount").textContent = n;
   }
   function totals(metodo) {
-    const units = cart.reduce((a, l) => a + (byId[l.id].precio == null ? 0 : l.qty), 0);
-    const sub = cart.reduce((a, l) => a + (byId[l.id].precio || 0) * l.qty, 0);
+    const elig = l => byId[l.id].precio != null && !byId[l.id].sinDescuentoCantidad;
+    const units = cart.reduce((a, l) => a + (elig(l) ? l.qty : 0), 0);
+    const sub = cart.reduce((a, l) => a + (byId[l.id].precio == null ? 0 : lineTotal(byId[l.id], l.qty)), 0);
+    const subElig = cart.reduce((a, l) => a + (elig(l) ? lineTotal(byId[l.id], l.qty) : 0), 0);
     const pending = cart.some(l => byId[l.id].precio == null);
     const rate = qtyRate(units);
-    const dCant = sub * rate;
+    const dCant = subElig * rate;
     const base = sub - dCant;
     const payRate = metodo === "transferencia" ? C.descuentoTransferencia : metodo === "efectivo" ? C.descuentoEfectivo : 0;
     const dPago = base * payRate;
@@ -140,7 +143,7 @@
       <div><div class="n">${esc(p.nombre)}</div>${l.color ? `<div class="v">Color: ${esc(l.color)}</div>` : ""}
       ${editable ? `<div class="qty" style="margin-top:6px"><button data-lq="-1" data-k="${esc(l.key)}">−</button><span>${l.qty}</span><button data-lq="1" data-k="${esc(l.key)}">+</button></div>
         <button class="rm" data-rm="${esc(l.key)}">Quitar</button>` : `<div class="v">Cantidad: ${l.qty}</div>`}</div>
-      <div class="p">${p.precio == null ? "A confirmar" : money(p.precio * l.qty)}</div></div>`;
+      <div class="p">${p.precio == null ? "A confirmar" : money(lineTotal(p, l.qty))}</div></div>`;
   }
   function drawCart() {
     if (!cart.length) {
@@ -150,7 +153,7 @@
     const t = totals("transferencia"), tc = totals("credito");
     const next = C.descuentoCantidad.slice().reverse().find(r => t.units < r.desde);
     $("#drawerBody").innerHTML = cart.map(l => lineHTML(l, true)).join("") +
-      (next ? `<div class="promo">Sumá ${next.desde - t.units} producto${next.desde - t.units > 1 ? "s" : ""} más y obtené <b>${next.descuento * 100}% OFF</b> en todo el carrito.</div>` : `<div class="promo">¡Tenés <b>${t.rate * 100}% OFF</b> por cantidad!</div>`);
+      (!cart.some(l => byId[l.id].precio != null && !byId[l.id].sinDescuentoCantidad) ? "" : next ? `<div class="promo">Sumá ${next.desde - t.units} producto${next.desde - t.units > 1 ? "s" : ""} más y obtené <b>${next.descuento * 100}% OFF</b> en todo el carrito.</div>` : `<div class="promo">¡Tenés <b>${t.rate * 100}% OFF</b> por cantidad!</div>`);
     $("#drawerFoot").innerHTML = `
       ${t.rate ? `<div class="tot disc"><span>Descuento por cantidad (${t.rate * 100}%)</span><span>−${money(t.dCant)}</span></div>` : ""}
       <div class="tbox"><div class="lbl">Total pagando por transferencia</div><div class="big">${money(t.total)}</div>
@@ -258,7 +261,7 @@
     const t = totals(form.pago), mo = METODOS.find(x => x.id === form.pago);
     const L = [];
     L.push(`*Nuevo pedido · Ecos Shop*`, `Pedido N° ${id}`, "", "*Productos*");
-    cart.forEach(l => { const p = byId[l.id]; L.push(`• ${l.qty} x ${p.nombre}${l.color ? ` (${l.color})` : ""} — ${p.precio == null ? "precio a confirmar" : money(p.precio * l.qty)}`); });
+    cart.forEach(l => { const p = byId[l.id]; L.push(`• ${l.qty} x ${p.nombre}${l.color ? ` (${l.color})` : ""} — ${p.precio == null ? "precio a confirmar" : money(lineTotal(p, l.qty))}`); });
     L.push("", `Subtotal: ${money(t.sub)}`);
     if (t.rate) L.push(`Descuento por cantidad (${t.rate * 100}%): −${money(t.dCant)}`);
     if (t.payRate) L.push(`Descuento ${mo.n.toLowerCase()} (${t.payRate * 100}%): −${money(t.dPago)}`);
