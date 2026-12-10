@@ -2,8 +2,8 @@
 (function () {
   "use strict";
   const C = window.CONFIG;
-  const PRODS = window.PRODUCTOS.filter(p => p.visible !== false);
-  const byId = Object.fromEntries(PRODS.map(p => [p.id, p]));
+  let PRODS = window.PRODUCTOS.filter(p => p.visible !== false);
+  let byId = Object.fromEntries(PRODS.map(p => [p.id, p]));
   const $ = (s, el = document) => el.querySelector(s);
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const money = n => "$" + Math.round(n).toLocaleString("es-AR");
@@ -288,8 +288,11 @@
     const num = String(C.whatsapp || "").replace(/\D/g, "");
     if (!num) { toast("Falta configurar el número de WhatsApp de la tienda"); return; }
     const id = orderId(), msg = buildMessage(id);
-    if (C.urlRegistroPedidos) {
-      try { fetch(C.urlRegistroPedidos, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ id, form, cart, totales: totals(form.pago), mensaje: msg }) }); } catch (e) { /* no bloquea el pedido */ }
+    if (C.urlApp) {
+      const items = cart.map(l => { const p = byId[l.id], col = l.color && p.colores ? p.colores.find(c => c.nombre === l.color) : null;
+        return { sku: (col && col.sku) || p.sku || "", nombre: p.nombre + (l.color ? " · " + l.color : ""), cantidad: l.qty, precio: p.precio, subtotal: p.precio == null ? null : lineTotal(p, l.qty) }; });
+      const t = totals(form.pago);
+      try { fetch(C.urlApp, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ accion: "pedidoWeb", id, fecha: new Date().toISOString(), cliente: form, items, pago: form.pago, totales: { subtotal: t.sub, descCantidad: Math.round(t.dCant), descPago: Math.round(t.dPago), total: Math.round(t.total), aConfirmar: t.pending }, mensaje: msg }) }); } catch (e) { /* no bloquea el pedido */ }
     }
     window.open(`https://wa.me/${num}?text=${encodeURIComponent(msg)}`, "_blank");
     $("#drawerBody").innerHTML = `<div class="empty"><h3 style="color:var(--navy)">¡Listo! Pedido ${id}</h3>
@@ -342,4 +345,28 @@
   $("#year").textContent = new Date().getFullYear();
 
   renderNav(); renderFilters(); renderGrid(); updateBadge(); route();
+  syncApp();
+
+  // ---------- Stock y precios desde la app de gestión ----------
+  function syncApp() {
+    if (!C.urlApp || !window.fetch) return;
+    const ctl = window.AbortController ? new AbortController() : null;
+    const to = setTimeout(() => ctl && ctl.abort(), 8000);
+    fetch(C.urlApp + (C.urlApp.includes("?") ? "&" : "?") + "api=web", ctl ? { signal: ctl.signal } : {})
+      .then(r => r.json()).then(d => {
+        clearTimeout(to);
+        const S = (d && d.productos) || {};
+        const has = k => k && Object.prototype.hasOwnProperty.call(S, k);
+        const apply = (o, k) => { const x = S[k]; if (typeof x.stock === "number") o.stock = x.stock > 0; if (x.precio > 0) o.precio = x.precio; if ("antes" in x) o.antes = x.antes > 0 ? x.antes : null; };
+        window.PRODUCTOS.forEach(p => {
+          if (has(p.sku)) { apply(p, p.sku); if (S[p.sku].visible === false) p.visible = false; }
+          (p.colores || []).forEach(c => { if (has(c.sku)) { const x = S[c.sku]; if (typeof x.stock === "number") c.stock = x.stock > 0; if (x.precio > 0) p.precio = x.precio; } });
+          if (p.colores && p.colores.every(c => c.stock === false)) p.stock = false; else if (p.colores) p.stock = true;
+        });
+        PRODS = window.PRODUCTOS.filter(p => p.visible !== false);
+        byId = Object.fromEntries(window.PRODUCTOS.map(p => [p.id, p]));
+        renderGrid();
+        if (!$("#drawer").hidden && view === "cart") drawCart();
+      }).catch(() => clearTimeout(to));
+  }
 })();

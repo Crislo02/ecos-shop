@@ -1,6 +1,7 @@
 // =====================================================================
 //  CATÁLOGO DE ECOS — editá este archivo para cambiar productos y precios
 // =====================================================================
+//  sku:     el código del producto en la app de gestión (para stock y pedidos).
 //  precio:  precio de lista (con tarjeta). null = "Consultar precio".
 //  antes:   precio tachado (opcional, null para no mostrar).
 //  visible: false = el producto no aparece en la web.
@@ -13,6 +14,7 @@
 window.PRODUCTOS = [
   {
     "id": "ecos-pro-2",
+    "sku": "ECOS-APP2-BL-N",
     "nombre": "Ecos Pro 2 (con cancelación de ruido activa)",
     "categoria": "Auriculares",
     "precio": 28750,
@@ -51,7 +53,8 @@ window.PRODUCTOS = [
           "img/flip6-rojo-4.jpg",
           "img/flip6-rojo-5.jpg"
         ],
-        "stock": true
+        "stock": true,
+        "sku": "ECOS-FLIP6-ROJO-7352"
       },
       {
         "nombre": "Camuflado",
@@ -62,7 +65,8 @@ window.PRODUCTOS = [
           "img/flip6-camuflado-4.jpg",
           "img/flip6-camuflado-5.jpg"
         ],
-        "stock": true
+        "stock": true,
+        "sku": "ECOS-FLIP6-CAMUFLADO-305"
       },
       {
         "nombre": "Negro",
@@ -73,7 +77,8 @@ window.PRODUCTOS = [
           "img/flip6-negro-4.jpg",
           "img/flip6-negro-5.jpg"
         ],
-        "stock": false
+        "stock": false,
+        "sku": "ECOS-FLIP6-NEGRO-9558"
       },
       {
         "nombre": "Azul",
@@ -84,7 +89,8 @@ window.PRODUCTOS = [
           "img/flip6-azul-4.jpg",
           "img/flip6-azul-5.jpg"
         ],
-        "stock": false
+        "stock": false,
+        "sku": "ECOS-FLIP6-AZUL-1039"
       },
       {
         "nombre": "Verde",
@@ -95,7 +101,8 @@ window.PRODUCTOS = [
           "img/flip6-verde-4.jpg",
           "img/flip6-verde-5.jpg"
         ],
-        "stock": false
+        "stock": false,
+        "sku": "ECOS-FLIP6-VERDE-7771"
       },
       {
         "nombre": "Blanco",
@@ -106,7 +113,8 @@ window.PRODUCTOS = [
           "img/flip6-blanco-4.jpg",
           "img/flip6-blanco-5.jpg"
         ],
-        "stock": false
+        "stock": false,
+        "sku": "ECOS-FLIP6-BLANCO-699"
       },
       {
         "nombre": "Turquesa",
@@ -117,7 +125,8 @@ window.PRODUCTOS = [
           "img/flip6-turquesa-4.jpg",
           "img/flip6-turquesa-5.jpg"
         ],
-        "stock": false
+        "stock": false,
+        "sku": "ECOS-FLIP6-TURQUESA-8801"
       },
       {
         "nombre": "Rosa",
@@ -128,7 +137,8 @@ window.PRODUCTOS = [
           "img/flip6-rosa-4.jpg",
           "img/flip6-rosa-5.jpg"
         ],
-        "stock": false
+        "stock": false,
+        "sku": "ECOS-FLIP6-ROSA-9184"
       },
       {
         "nombre": "Gris",
@@ -139,7 +149,8 @@ window.PRODUCTOS = [
           "img/flip6-gris-4.jpg",
           "img/flip6-gris-5.jpg"
         ],
-        "stock": false
+        "stock": false,
+        "sku": "ECOS-FLIP6-GRIS-9924"
       }
     ],
     "imagenes": [
@@ -155,6 +166,7 @@ window.PRODUCTOS = [
   },
   {
     "id": "cargador-20w",
+    "sku": "ECOS-CABEZAL20WCE-BLANCO-7493",
     "nombre": "Cargador 20W USB-C · Carga rápida",
     "categoria": "Cargadores y cables",
     "precio": 36900,
@@ -170,6 +182,7 @@ window.PRODUCTOS = [
   },
   {
     "id": "cable-c-c",
+    "sku": "ECOS-CABLEDECARGA-BLANCO-1214",
     "nombre": "Cable USB-C a USB-C · Carga rápida",
     "categoria": "Cargadores y cables",
     "precio": 29900,
@@ -184,6 +197,7 @@ window.PRODUCTOS = [
   },
   {
     "id": "cable-c-lightning",
+    "sku": "ECOS-CABLEDECARGA-BLANCO-1267",
     "nombre": "Cable USB-C a Lightning · Carga rápida",
     "categoria": "Cargadores y cables",
     "precio": 36900,
@@ -200,6 +214,7 @@ window.PRODUCTOS = [
   },
   {
     "id": "cable-usb-lightning",
+    "sku": "ECOS-CABLEDECONEC-BLANCO-1249",
     "nombre": "Cable USB a Lightning",
     "categoria": "Cargadores y cables",
     "precio": 29900,
@@ -216,6 +231,7 @@ window.PRODUCTOS = [
   },
   {
     "id": "bateria-magsafe",
+    "sku": "ECOS-BATTERYPACKM-BLANCO-1760",
     "nombre": "Batería MagSafe inalámbrica",
     "categoria": "Cargadores y cables",
     "precio": 42900,
@@ -232,6 +248,7 @@ window.PRODUCTOS = [
   },
   {
     "id": "kit-20w-lightning",
+    "sku": "ECOS-KIT20W-LIGHTNING",
     "nombre": "Kit Cargador 20W + Cable USB-C a Lightning",
     "categoria": "Cargadores y cables",
     "precio": 73800,
@@ -248,6 +265,7 @@ window.PRODUCTOS = [
   },
   {
     "id": "kit-20w-c",
+    "sku": "ECOS-KIT20W-USBC",
     "nombre": "Kit Cargador 20W + Cable USB-C a USB-C",
     "categoria": "Cargadores y cables",
     "precio": 66800,
@@ -264,6 +282,7 @@ window.PRODUCTOS = [
   },
   {
     "id": "funda-magsafe",
+    "sku": "ECOS-FUNDAMAGSAFE-TRANSPARENTE-6278",
     "nombre": "Funda transparente MagSafe (consultá modelos)",
     "categoria": "Fundas y protección",
     "precio": 25900,
@@ -308,7 +327,8 @@ window.PRODUCTOS = [
           "img/protector-camara-6.jpg",
           "img/protector-camara-7.jpg"
         ],
-        "stock": true
+        "stock": true,
+        "sku": "ECOS-PROTECTORDEC-PLATEADO-4038"
       },
       {
         "nombre": "Negro",
@@ -320,12 +340,14 @@ window.PRODUCTOS = [
           "img/protector-camara-negro-5.jpg",
           "img/protector-camara-negro-6.jpg"
         ],
-        "stock": false
+        "stock": false,
+        "sku": "ECOS-PROTECTORDEC-NEGRO-4954"
       }
     ]
   },
   {
     "id": "vidrio-antiespia",
+    "sku": "ECOS-VIDRIOTEMPLA-OSCURO-5934",
     "nombre": "Vidrio templado antiespía · Oscuro",
     "categoria": "Fundas y protección",
     "precio": 25900,

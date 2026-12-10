@@ -39,7 +39,8 @@ window.CONFIG = {
     banco: "Mercado Pago",
   },
 
-  // Opcional: URL de la Web App de Apps Script para guardar cada pedido en
-  // la planilla (ver apps-script/Pedidos.gs). Vacío = no se guarda.
-  urlRegistroPedidos: "",
+  // URL de la app de gestión (Apps Script, termina en /exec).
+  // Con esto la web lee stock y precios de la app y le manda cada pedido.
+  // Vacío = la web usa solo lo que dice productos.js.
+  urlApp: "",
 };

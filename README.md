@@ -30,6 +30,6 @@ El cliente arma el carrito, completa sus datos, elige dónde está (San Juan u o
 
 Cada cambio que se sube a `main` se publica solo.
 
-## Guardar pedidos en la planilla (opcional)
+## Conexión con la app de gestión
 
-Ver `apps-script/Pedidos.gs`. Pegá la URL de la Web App en `urlRegistroPedidos` de `config.js`.
+Poné la URL /exec de la app en `urlApp` de `config.js`. La web pide `?api=web` (stock y precios por SKU) y manda cada pedido por POST con `accion: "pedidoWeb"`.
