@@ -105,6 +105,7 @@ button{cursor:pointer}
 .colors{display:flex;flex-wrap:wrap;gap:8px}
 .color{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px 6px 8px;display:flex;align-items:center;gap:6px;font-size:13px}
 .color i{width:16px;height:16px;border-radius:50%;border:1px solid rgba(0,0,0,.15)}
+.color.nostock{opacity:.5;text-decoration:line-through}
 .color.on{border-color:var(--navy);box-shadow:0 0 0 1px var(--navy)}
 .qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;overflow:hidden}
 .qty button{background:#fff;border:0;width:36px;height:36px;font-size:18px}

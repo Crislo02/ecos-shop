@@ -62,7 +62,8 @@
   let cur = null;
   function openProduct(id, push = true) {
     const p = byId[id]; if (!p) return;
-    cur = { p, color: p.colores ? p.colores[0].nombre : null, qty: 1, img: 0 };
+    const col = p.colores ? (p.colores.find(c => c.stock !== false) || p.colores[0]) : null;
+    cur = { p, color: col ? col.nombre : null, qty: 1, img: 0 };
     drawProduct();
     $("#productModal").hidden = false; document.body.style.overflow = "hidden";
     if (push) history.replaceState(null, "", "#producto/" + id);
@@ -73,16 +74,19 @@
   }
   function drawProduct() {
     const { p, color, qty, img } = cur;
-    const imgs = (color && p.colores ? p.colores.find(c => c.nombre === color).imagenes : p.imagenes);
-    const colors = p.colores ? `<div class="opt-lbl">Color: ${esc(color)}</div><div class="colors">${p.colores.map(c =>
-      `<button class="color ${c.nombre === color ? "on" : ""}" data-color="${esc(c.nombre)}"><i style="background:${COLOR_HEX[c.nombre.toLowerCase()] || "#ccc"}"></i>${esc(c.nombre)}</button>`).join("")}</div>` : "";
+    const colObj = color && p.colores ? p.colores.find(c => c.nombre === color) : null;
+    const imgs = colObj ? colObj.imagenes : p.imagenes;
+    const ok = p.stock && (!colObj || colObj.stock !== false);
+    const colors = p.colores ? `<div class="opt-lbl">Color: ${esc(color)}${colObj && colObj.stock === false ? " · sin stock" : ""}</div><div class="colors">${p.colores.map(c =>
+      `<button class="color ${c.nombre === color ? "on" : ""} ${c.stock === false ? "nostock" : ""}" data-color="${esc(c.nombre)}"><i style="background:${COLOR_HEX[c.nombre.toLowerCase()] || "#ccc"}"></i>${esc(c.nombre)}</button>`).join("")}</div>` : "";
     $("#productBody").innerHTML = `<div class="pd">
       <div><div class="gal-main">${imgTag(imgs[img] || imgs[0], p.nombre)}</div>
         ${imgs.length > 1 ? `<div class="thumbs">${imgs.map((s, i) => `<img src="${esc(s)}" data-i="${i}" class="${i === img ? "on" : ""}" alt="">`).join("")}</div>` : ""}</div>
       <div><div class="small">${esc(p.categoria)}</div><h2>${esc(p.nombre)}</h2>
         ${priceBlock(p, true)}${colors}
         <div class="buy"><div class="qty"><button data-q="-1" aria-label="Menos">−</button><span>${qty}</span><button data-q="1" aria-label="Más">+</button></div>
-          <button class="btn" id="addBtn" ${p.stock ? "" : "disabled"}>${p.stock ? "Agregar al carrito" : "Sin stock"}</button></div>
+          <button class="btn" id="addBtn" ${ok ? "" : "disabled"}>${ok ? "Agregar al carrito" : "Sin stock"}</button></div>
+        ${!ok && colObj ? `<a class="btn wa block" style="margin-bottom:12px" target="_blank" rel="noopener" href="https://wa.me/${String(C.whatsapp).replace(/\D/g, "")}?text=${encodeURIComponent(`Hola! ¿Cuándo les entra el ${p.nombre} en color ${color}?`)}">Consultar por WhatsApp</a>` : ""}
         <div class="promo">Llevando 2: <b>15% OFF</b> · Llevando 3 o más: <b>20% OFF</b> en toda la tienda. Envío gratis al resto del país.</div>
         ${p.descripcion ? `<div class="desc">${p.descripcion}</div>` : ""}</div></div>`;
   }
@@ -287,7 +291,10 @@
     window.open(`https://wa.me/${num}?text=${encodeURIComponent(msg)}`, "_blank");
     $("#drawerBody").innerHTML = `<div class="empty"><h3 style="color:var(--navy)">¡Listo! Pedido ${id}</h3>
       <p>Se abrió WhatsApp con tu pedido. Si no se abrió, tocá el botón de abajo.</p>
-      <a class="btn wa" href="https://wa.me/${num}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Abrir WhatsApp</a></div>`;
+      <a class="btn wa" href="https://wa.me/${num}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Abrir WhatsApp</a>
+      ${form.pago === "transferencia" && C.transferencia ? `<div class="tbox" style="text-align:left;margin-top:20px"><div class="lbl">Datos para transferir ${money(totals("transferencia").total)}</div>
+        <div class="small" style="color:var(--ink);line-height:1.7">Alias: <b>${esc(C.transferencia.alias)}</b><br>CVU: ${esc(C.transferencia.cvu)}<br>Titular: ${esc(C.transferencia.titular)}<br>Banco: ${esc(C.transferencia.banco)}</div>
+        <div class="small" style="margin-top:6px">Esperá que te confirmemos el stock por WhatsApp y mandanos el comprobante con tu número de pedido.</div></div>` : ""}</div>`;
     $("#drawerFoot").innerHTML = `<button class="btn ghost block" id="newOrder">Seguir comprando</button>`;
     cart = []; save();
   }
@@ -328,7 +335,7 @@
 
   // Footer
   const num = String(C.whatsapp || "").replace(/\D/g, "");
-  $("#footContact").innerHTML = `${num ? `<a href="https://wa.me/${num}" target="_blank" rel="noopener">WhatsApp</a><br>` : ""}<a href="https://instagram.com/${esc(C.instagram)}" target="_blank" rel="noopener">@${esc(C.instagram)}</a>`;
+  $("#footContact").innerHTML = `${num ? `<a href="https://wa.me/${num}" target="_blank" rel="noopener">WhatsApp</a><br><a href="https://wa.me/${num}?text=${encodeURIComponent("Hola! Quiero usar el botón de arrepentimiento para mi pedido N° ")}" target="_blank" rel="noopener">Botón de arrepentimiento</a><br>` : ""}<a href="https://instagram.com/${esc(C.instagram)}" target="_blank" rel="noopener">@${esc(C.instagram)}</a>`;
   $("#year").textContent = new Date().getFullYear();
 
   renderNav(); renderFilters(); renderGrid(); updateBadge(); route();

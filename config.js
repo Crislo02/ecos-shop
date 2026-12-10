@@ -30,6 +30,14 @@ window.CONFIG = {
     envioDetalle: "Te cotizamos el envío por WhatsApp según tu dirección",
   },
 
+  // Datos para transferir (se muestran al cliente después de enviar el pedido)
+  transferencia: {
+    titular: "Cristian Dario Lopez Gil",
+    cvu: "0000003100018935777296",
+    alias: "ecos.shop",
+    banco: "Mercado Pago",
+  },
+
   // Opcional: URL de la Web App de Apps Script para guardar cada pedido en
   // la planilla (ver apps-script/Pedidos.gs). Vacío = no se guarda.
   urlRegistroPedidos: "",

@@ -6,18 +6,18 @@
 //  visible: false = el producto no aparece en la web.
 //  stock:   false = aparece como "Sin stock" y no se puede agregar.
 //  imagenes: rutas dentro de la carpeta img/. La primera es la de portada.
-//  colores: (opcional) lista de colores, cada uno con sus fotos.
+//  colores: (opcional) lista de colores, cada uno con sus fotos y stock (false = sin stock).
 // =====================================================================
 window.PRODUCTOS = [
   {
     "id": "ecos-pro-2",
     "nombre": "Ecos Pro 2 (con cancelación de ruido activa)",
     "categoria": "Auriculares",
-    "precio": 47900,
-    "antes": 58900,
+    "precio": 44900,
+    "antes": 64900,
     "destacado": true,
     "imagenes": [],
-    "descripcion": "<p><strong>Los auriculares inalámbricos de Ecos.</strong> Estética y funciones tipo Pro, con cancelación de ruido activa.</p><ul><li>Cancelación de ruido activa y modo ambiente.</li><li>Estuche de carga incluido.</li><li>Funcionan con iPhone y Android.</li></ul>",
+    "descripcion": "<p>Auriculares inalámbricos con cancelación de ruido activa, pensados para acompañarte todo el día: entrenando, viajando o trabajando.</p>\n<h3>Elegí cómo llevarlos</h3>\n<ul>\n<li><strong>Unidad:</strong> un par de Ecos Pro 2.</li>\n<li><strong>Pack x2:</strong> dos pares, ideal para regalar o tener uno de repuesto. Ahorrás $18.900 frente a comprar dos unidades por separado.</li>\n</ul>\n<h3>Características principales</h3>\n<ul>\n<li><strong>Cancelación de ruido activa (ANC):</strong> aísla los sonidos del entorno para que escuches tu música o tus llamadas sin distracciones.</li>\n<li><strong>Modo ambiente (transparencia):</strong> escuchá lo que pasa a tu alrededor sin sacarte los auriculares.</li>\n<li><strong>Conexión automática:</strong> se vinculan con tu celular apenas abrís la tapa del estuche.</li>\n<li><strong>Rastreo por GPS integrado:</strong> compatibles con la aplicación de rastreo de tu celular, para ver su ubicación en el mapa.</li>\n<li><strong>Búsqueda por sonido:</strong> si los perdés de vista en tu casa o en la oficina, podés hacer que emitan una alerta para encontrarlos al toque.</li>\n<li><strong>Controles táctiles:</strong> manejá el volumen, cambiá de canción o atendé llamadas deslizando el dedo por el auricular.</li>\n<li><strong>Batería de alto rendimiento:</strong> horas de reproducción continua garantizadas, con cargas adicionales desde el estuche.</li>\n</ul>\n<h3>Qué incluye la caja</h3>\n<ul>\n<li>Estuche de carga inalámbrica.</li>\n<li>Par de auriculares Ecos Pro 2.</li>\n<li>Almohadillas de silicona intercambiables.</li>\n<li>Cable de carga.</li>\n</ul>\n<p>En el Pack x2 recibís todo por duplicado.</p>\n<h3>Beneficios de comprar en Ecos</h3>\n<ul>\n<li>Envío gratis a todo el país por Correo Argentino. En San Juan, retiro en el local o Uber Moto.</li>\n<li>Hasta 3 cuotas sin interés.</li>\n<li>20% de descuento pagando por transferencia bancaria.</li>\n</ul>\n<h3>Envío</h3>\n<ul>\n<li>Despachamos dentro de las 24 horas hábiles. Los pedidos del viernes salen el lunes.</li>\n<li>Llega en 4 a 6 días hábiles a todo el país por Correo Argentino. En fechas especiales o ante demoras del correo, como un paro, puede tardar un poco más.</li>\n<li>El envío es gratis y te pasamos el código de seguimiento.</li>\n</ul>\n<h3>Garantía</h3>\n<ul>\n<li>6 meses de garantía por fallas de fábrica, desde que recibís el producto.</li>\n<li>No cubre golpes, caídas, humedad, roturas ni pérdidas.</li>\n<li>Si algo falla, escribinos por WhatsApp con tu número de pedido y una foto o un video de la falla, y lo resolvemos.</li>\n</ul>\n<h3>Preguntas frecuentes</h3>\n<p><strong>¿Cuánto tarda en llegar?</strong><br />Lo despachamos en 24 horas hábiles y llega en 4 a 6 días hábiles.</p>\n<p><strong>¿Puedo pagar en cuotas?</strong><br />Sí, con tarjeta de crédito. Hasta 3 cuotas sin interés con link de pago de Mercado Pago.</p>\n<p><strong>¿Hay descuento por transferencia?</strong><br />Sí, 20% pagando por transferencia bancaria.</p>\n<p><strong>¿Y si me arrepiento de la compra?</strong><br />Tenés 10 días corridos desde que lo recibís para arrepentirte: tocá \"Botón de arrepentimiento\" al pie de la página.</p>\n<p><strong>¿Tenés otra duda?</strong><br />Escribinos por WhatsApp y te respondemos.</p>",
     "visible": true,
     "stock": true
   },
@@ -25,19 +25,19 @@ window.PRODUCTOS = [
     "id": "ecos-pro-2-pack",
     "nombre": "Ecos Pro 2 · Pack x2",
     "categoria": "Auriculares",
-    "precio": 74900,
+    "precio": 70900,
     "antes": 95800,
     "destacado": true,
     "imagenes": [],
-    "descripcion": "<p><strong>Llevá dos y ahorrá.</strong> Ideal para regalar o para compartir en casa.</p><ul><li>2 Ecos Pro 2 con cancelación de ruido activa.</li><li>Cada uno con su estuche de carga.</li></ul>",
+    "descripcion": "<p>Auriculares inalámbricos con cancelación de ruido activa, pensados para acompañarte todo el día: entrenando, viajando o trabajando.</p>\n<h3>Elegí cómo llevarlos</h3>\n<ul>\n<li><strong>Unidad:</strong> un par de Ecos Pro 2.</li>\n<li><strong>Pack x2:</strong> dos pares, ideal para regalar o tener uno de repuesto. Ahorrás $18.900 frente a comprar dos unidades por separado.</li>\n</ul>\n<h3>Características principales</h3>\n<ul>\n<li><strong>Cancelación de ruido activa (ANC):</strong> aísla los sonidos del entorno para que escuches tu música o tus llamadas sin distracciones.</li>\n<li><strong>Modo ambiente (transparencia):</strong> escuchá lo que pasa a tu alrededor sin sacarte los auriculares.</li>\n<li><strong>Conexión automática:</strong> se vinculan con tu celular apenas abrís la tapa del estuche.</li>\n<li><strong>Rastreo por GPS integrado:</strong> compatibles con la aplicación de rastreo de tu celular, para ver su ubicación en el mapa.</li>\n<li><strong>Búsqueda por sonido:</strong> si los perdés de vista en tu casa o en la oficina, podés hacer que emitan una alerta para encontrarlos al toque.</li>\n<li><strong>Controles táctiles:</strong> manejá el volumen, cambiá de canción o atendé llamadas deslizando el dedo por el auricular.</li>\n<li><strong>Batería de alto rendimiento:</strong> horas de reproducción continua garantizadas, con cargas adicionales desde el estuche.</li>\n</ul>\n<h3>Qué incluye la caja</h3>\n<ul>\n<li>Estuche de carga inalámbrica.</li>\n<li>Par de auriculares Ecos Pro 2.</li>\n<li>Almohadillas de silicona intercambiables.</li>\n<li>Cable de carga.</li>\n</ul>\n<p>En el Pack x2 recibís todo por duplicado.</p>\n<h3>Beneficios de comprar en Ecos</h3>\n<ul>\n<li>Envío gratis a todo el país por Correo Argentino. En San Juan, retiro en el local o Uber Moto.</li>\n<li>Hasta 3 cuotas sin interés.</li>\n<li>20% de descuento pagando por transferencia bancaria.</li>\n</ul>\n<h3>Envío</h3>\n<ul>\n<li>Despachamos dentro de las 24 horas hábiles. Los pedidos del viernes salen el lunes.</li>\n<li>Llega en 4 a 6 días hábiles a todo el país por Correo Argentino. En fechas especiales o ante demoras del correo, como un paro, puede tardar un poco más.</li>\n<li>El envío es gratis y te pasamos el código de seguimiento.</li>\n</ul>\n<h3>Garantía</h3>\n<ul>\n<li>6 meses de garantía por fallas de fábrica, desde que recibís el producto.</li>\n<li>No cubre golpes, caídas, humedad, roturas ni pérdidas.</li>\n<li>Si algo falla, escribinos por WhatsApp con tu número de pedido y una foto o un video de la falla, y lo resolvemos.</li>\n</ul>\n<h3>Preguntas frecuentes</h3>\n<p><strong>¿Cuánto tarda en llegar?</strong><br />Lo despachamos en 24 horas hábiles y llega en 4 a 6 días hábiles.</p>\n<p><strong>¿Puedo pagar en cuotas?</strong><br />Sí, con tarjeta de crédito. Hasta 3 cuotas sin interés con link de pago de Mercado Pago.</p>\n<p><strong>¿Hay descuento por transferencia?</strong><br />Sí, 20% pagando por transferencia bancaria.</p>\n<p><strong>¿Y si me arrepiento de la compra?</strong><br />Tenés 10 días corridos desde que lo recibís para arrepentirte: tocá \"Botón de arrepentimiento\" al pie de la página.</p>\n<p><strong>¿Tenés otra duda?</strong><br />Escribinos por WhatsApp y te respondemos.</p>",
     "visible": true,
     "stock": true
   },
   {
     "id": "flip-6",
-    "nombre": "Parlante Flip 6",
+    "nombre": "Parlante Flip 6 USB-C",
     "categoria": "Parlantes",
-    "precio": null,
+    "precio": 72900,
     "antes": null,
     "destacado": true,
     "colores": [
@@ -49,77 +49,8 @@ window.PRODUCTOS = [
           "img/flip6-rojo-3.jpg",
           "img/flip6-rojo-4.jpg",
           "img/flip6-rojo-5.jpg"
-        ]
-      },
-      {
-        "nombre": "Negro",
-        "imagenes": [
-          "img/flip6-negro-1.jpg",
-          "img/flip6-negro-2.jpg",
-          "img/flip6-negro-3.jpg",
-          "img/flip6-negro-4.jpg",
-          "img/flip6-negro-5.jpg"
-        ]
-      },
-      {
-        "nombre": "Azul",
-        "imagenes": [
-          "img/flip6-azul-1.jpg",
-          "img/flip6-azul-2.jpg",
-          "img/flip6-azul-3.jpg",
-          "img/flip6-azul-4.jpg",
-          "img/flip6-azul-5.jpg"
-        ]
-      },
-      {
-        "nombre": "Verde",
-        "imagenes": [
-          "img/flip6-verde-1.jpg",
-          "img/flip6-verde-2.jpg",
-          "img/flip6-verde-3.jpg",
-          "img/flip6-verde-4.jpg",
-          "img/flip6-verde-5.jpg"
-        ]
-      },
-      {
-        "nombre": "Blanco",
-        "imagenes": [
-          "img/flip6-blanco-1.jpg",
-          "img/flip6-blanco-2.jpg",
-          "img/flip6-blanco-3.jpg",
-          "img/flip6-blanco-4.jpg",
-          "img/flip6-blanco-5.jpg"
-        ]
-      },
-      {
-        "nombre": "Turquesa",
-        "imagenes": [
-          "img/flip6-turquesa-1.jpg",
-          "img/flip6-turquesa-2.jpg",
-          "img/flip6-turquesa-3.jpg",
-          "img/flip6-turquesa-4.jpg",
-          "img/flip6-turquesa-5.jpg"
-        ]
-      },
-      {
-        "nombre": "Rosa",
-        "imagenes": [
-          "img/flip6-rosa-1.jpg",
-          "img/flip6-rosa-2.jpg",
-          "img/flip6-rosa-3.jpg",
-          "img/flip6-rosa-4.jpg",
-          "img/flip6-rosa-5.jpg"
-        ]
-      },
-      {
-        "nombre": "Gris",
-        "imagenes": [
-          "img/flip6-gris-1.jpg",
-          "img/flip6-gris-2.jpg",
-          "img/flip6-gris-3.jpg",
-          "img/flip6-gris-4.jpg",
-          "img/flip6-gris-5.jpg"
-        ]
+        ],
+        "stock": true
       },
       {
         "nombre": "Camuflado",
@@ -129,7 +60,85 @@ window.PRODUCTOS = [
           "img/flip6-camuflado-3.jpg",
           "img/flip6-camuflado-4.jpg",
           "img/flip6-camuflado-5.jpg"
-        ]
+        ],
+        "stock": true
+      },
+      {
+        "nombre": "Negro",
+        "imagenes": [
+          "img/flip6-negro-1.jpg",
+          "img/flip6-negro-2.jpg",
+          "img/flip6-negro-3.jpg",
+          "img/flip6-negro-4.jpg",
+          "img/flip6-negro-5.jpg"
+        ],
+        "stock": false
+      },
+      {
+        "nombre": "Azul",
+        "imagenes": [
+          "img/flip6-azul-1.jpg",
+          "img/flip6-azul-2.jpg",
+          "img/flip6-azul-3.jpg",
+          "img/flip6-azul-4.jpg",
+          "img/flip6-azul-5.jpg"
+        ],
+        "stock": false
+      },
+      {
+        "nombre": "Verde",
+        "imagenes": [
+          "img/flip6-verde-1.jpg",
+          "img/flip6-verde-2.jpg",
+          "img/flip6-verde-3.jpg",
+          "img/flip6-verde-4.jpg",
+          "img/flip6-verde-5.jpg"
+        ],
+        "stock": false
+      },
+      {
+        "nombre": "Blanco",
+        "imagenes": [
+          "img/flip6-blanco-1.jpg",
+          "img/flip6-blanco-2.jpg",
+          "img/flip6-blanco-3.jpg",
+          "img/flip6-blanco-4.jpg",
+          "img/flip6-blanco-5.jpg"
+        ],
+        "stock": false
+      },
+      {
+        "nombre": "Turquesa",
+        "imagenes": [
+          "img/flip6-turquesa-1.jpg",
+          "img/flip6-turquesa-2.jpg",
+          "img/flip6-turquesa-3.jpg",
+          "img/flip6-turquesa-4.jpg",
+          "img/flip6-turquesa-5.jpg"
+        ],
+        "stock": false
+      },
+      {
+        "nombre": "Rosa",
+        "imagenes": [
+          "img/flip6-rosa-1.jpg",
+          "img/flip6-rosa-2.jpg",
+          "img/flip6-rosa-3.jpg",
+          "img/flip6-rosa-4.jpg",
+          "img/flip6-rosa-5.jpg"
+        ],
+        "stock": false
+      },
+      {
+        "nombre": "Gris",
+        "imagenes": [
+          "img/flip6-gris-1.jpg",
+          "img/flip6-gris-2.jpg",
+          "img/flip6-gris-3.jpg",
+          "img/flip6-gris-4.jpg",
+          "img/flip6-gris-5.jpg"
+        ],
+        "stock": false
       }
     ],
     "imagenes": [
@@ -139,7 +148,7 @@ window.PRODUCTOS = [
       "img/flip6-rojo-4.jpg",
       "img/flip6-rojo-5.jpg"
     ],
-    "descripcion": "<p><strong>Sonido potente para llevar a todos lados.</strong></p><ul><li>Bluetooth.</li><li>Resistente al agua y al polvo.</li><li>9 colores para elegir.</li></ul>",
+    "descripcion": "<p><strong>Sonido potente para llevar a todos lados.</strong> Parlante portátil Bluetooth con carga USB-C.</p><ul><li>Resistente al agua y al polvo.</li><li>Colores con stock marcados; los demás, consultá por WhatsApp.</li></ul>",
     "visible": true,
     "stock": true
   },
@@ -147,7 +156,7 @@ window.PRODUCTOS = [
     "id": "cargador-20w",
     "nombre": "Cargador 20W USB-C · Carga rápida",
     "categoria": "Cargadores y cables",
-    "precio": null,
+    "precio": 36900,
     "antes": null,
     "imagenes": [
       "img/cargador-20w-1.jpg",
@@ -162,7 +171,7 @@ window.PRODUCTOS = [
     "id": "cable-c-c",
     "nombre": "Cable USB-C a USB-C · Carga rápida",
     "categoria": "Cargadores y cables",
-    "precio": null,
+    "precio": 29900,
     "antes": null,
     "imagenes": [
       "img/cable-c-c-1.jpg",
@@ -176,7 +185,7 @@ window.PRODUCTOS = [
     "id": "cable-c-lightning",
     "nombre": "Cable USB-C a Lightning · Carga rápida",
     "categoria": "Cargadores y cables",
-    "precio": null,
+    "precio": 36900,
     "antes": null,
     "imagenes": [
       "img/cable-c-lightning-1.jpg",
@@ -192,7 +201,7 @@ window.PRODUCTOS = [
     "id": "cable-usb-lightning",
     "nombre": "Cable USB a Lightning",
     "categoria": "Cargadores y cables",
-    "precio": null,
+    "precio": 29900,
     "antes": null,
     "imagenes": [
       "img/cable-usb-lightning-1.jpg",
@@ -208,8 +217,8 @@ window.PRODUCTOS = [
     "id": "bateria-magsafe",
     "nombre": "Batería MagSafe inalámbrica",
     "categoria": "Cargadores y cables",
-    "precio": null,
-    "antes": null,
+    "precio": 42900,
+    "antes": 53000,
     "imagenes": [
       "img/bateria-magsafe-1.jpg",
       "img/bateria-magsafe-2.jpg",
@@ -254,11 +263,11 @@ window.PRODUCTOS = [
   },
   {
     "id": "funda-magsafe",
-    "nombre": "Funda transparente MagSafe",
+    "nombre": "Funda transparente MagSafe (consultá modelos)",
     "categoria": "Fundas y protección",
-    "precio": null,
+    "precio": 25900,
     "antes": null,
-    "visible": false,
+    "visible": true,
     "imagenes": [
       "img/funda-magsafe-1.jpg",
       "img/funda-magsafe-2.jpg",
@@ -270,7 +279,7 @@ window.PRODUCTOS = [
   },
   {
     "id": "protector-camara",
-    "nombre": "Protector de cámara iPhone · Plateado",
+    "nombre": "Protector de cámara iPhone (todos los modelos)",
     "categoria": "Fundas y protección",
     "precio": 23900,
     "antes": null,
@@ -285,29 +294,38 @@ window.PRODUCTOS = [
       "img/protector-camara-7.jpg"
     ],
     "descripcion": "",
-    "stock": true
-  },
-  {
-    "id": "protector-camara-negro",
-    "nombre": "Protector de cámara iPhone · Negro",
-    "categoria": "Fundas y protección",
-    "precio": 23900,
-    "antes": null,
-    "visible": true,
-    "imagenes": [
-      "img/protector-camara-negro-1.jpg",
-      "img/protector-camara-negro-2.jpg",
-      "img/protector-camara-negro-3.jpg",
-      "img/protector-camara-negro-4.jpg",
-      "img/protector-camara-negro-5.jpg",
-      "img/protector-camara-negro-6.jpg"
-    ],
-    "descripcion": "",
-    "stock": true
+    "stock": true,
+    "colores": [
+      {
+        "nombre": "Plateado",
+        "imagenes": [
+          "img/protector-camara-1.jpg",
+          "img/protector-camara-2.jpg",
+          "img/protector-camara-3.jpg",
+          "img/protector-camara-4.jpg",
+          "img/protector-camara-5.jpg",
+          "img/protector-camara-6.jpg",
+          "img/protector-camara-7.jpg"
+        ],
+        "stock": true
+      },
+      {
+        "nombre": "Negro",
+        "imagenes": [
+          "img/protector-camara-negro-1.jpg",
+          "img/protector-camara-negro-2.jpg",
+          "img/protector-camara-negro-3.jpg",
+          "img/protector-camara-negro-4.jpg",
+          "img/protector-camara-negro-5.jpg",
+          "img/protector-camara-negro-6.jpg"
+        ],
+        "stock": false
+      }
+    ]
   },
   {
     "id": "vidrio-antiespia",
-    "nombre": "Vidrio templado antiespía",
+    "nombre": "Vidrio templado antiespía · Oscuro",
     "categoria": "Fundas y protección",
     "precio": 25900,
     "antes": null,
