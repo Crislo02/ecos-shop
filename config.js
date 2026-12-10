@@ -42,5 +42,5 @@ window.CONFIG = {
   // URL de la app de gestión (Apps Script, termina en /exec).
   // Con esto la web lee stock y precios de la app y le manda cada pedido.
   // Vacío = la web usa solo lo que dice productos.js.
-  urlApp: "",
+  urlApp: "https://script.google.com/macros/s/AKfycbxSXabGNPjgBSo-Y3d8DRFBw6zcqm-SmWSgq-8xmkcsA8fKUGQ0zsF2EDjwK__83Rn4Nw/exec",
 };
