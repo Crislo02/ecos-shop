@@ -270,11 +270,11 @@ window.PRODUCTOS = [
   },
   {
     "id": "protector-camara",
-    "nombre": "Protector de cámara iPhone",
+    "nombre": "Protector de cámara iPhone · Plateado",
     "categoria": "Fundas y protección",
-    "precio": null,
+    "precio": 23900,
     "antes": null,
-    "visible": false,
+    "visible": true,
     "imagenes": [
       "img/protector-camara-1.jpg",
       "img/protector-camara-2.jpg",
@@ -291,9 +291,9 @@ window.PRODUCTOS = [
     "id": "protector-camara-negro",
     "nombre": "Protector de cámara iPhone · Negro",
     "categoria": "Fundas y protección",
-    "precio": null,
+    "precio": 23900,
     "antes": null,
-    "visible": false,
+    "visible": true,
     "imagenes": [
       "img/protector-camara-negro-1.jpg",
       "img/protector-camara-negro-2.jpg",
@@ -309,9 +309,9 @@ window.PRODUCTOS = [
     "id": "vidrio-antiespia",
     "nombre": "Vidrio templado antiespía",
     "categoria": "Fundas y protección",
-    "precio": null,
+    "precio": 25900,
     "antes": null,
-    "visible": false,
+    "visible": true,
     "imagenes": [
       "img/vidrio-antiespia-1.jpg",
       "img/vidrio-antiespia-2.jpg",

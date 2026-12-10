@@ -5,7 +5,7 @@ window.CONFIG = {
   // Número de WhatsApp que recibe los pedidos. Formato internacional SIN +,
   // espacios ni guiones. Argentina celular: 549 + característica + número.
   // Ejemplo San Juan: "5492645123456"
-  whatsapp: "",
+  whatsapp: "5492645054346",
 
   instagram: "ecosshop.ar",
 
@@ -14,7 +14,7 @@ window.CONFIG = {
   descuentoEfectivo: 0.20,
 
   // Cuotas sin interés con tarjeta de crédito
-  cuotasSinInteres: 6,
+  cuotasSinInteres: 3,
 
   // Descuento por cantidad en toda la tienda (unidades totales del carrito)
   descuentoCantidad: [
@@ -24,8 +24,10 @@ window.CONFIG = {
 
   // Textos de entrega en San Juan
   sanJuan: {
-    retiro: "Retiro sin cargo (coordinamos punto y horario por WhatsApp)",
-    envio: "Envío a domicilio en San Juan",
+    retiro: "Retiro sin cargo en nuestro local (te pasamos la dirección y el horario por WhatsApp)",
+    direccionRetiro: "",   // ej: "Av. Libertador 123 oeste, Capital". Vacío = se pasa por WhatsApp
+    envio: "Envío por Uber Moto",
+    envioDetalle: "Te cotizamos el envío por WhatsApp según tu dirección",
   },
 
   // Opcional: URL de la Web App de Apps Script para guardar cada pedido en

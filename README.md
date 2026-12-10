@@ -14,9 +14,9 @@ El cliente arma el carrito, completa sus datos, elige dónde está (San Juan u o
 
 ## Reglas que ya trae
 
-- Precio por transferencia (20% OFF) grande en rosado; precio con tarjeta y 6 cuotas sin interés abajo.
+- Precio por transferencia (20% OFF) grande en rosado; precio con tarjeta y 3 cuotas sin interés abajo.
 - Descuento por cantidad en todo el carrito: 2 unidades 15%, 3 o más 20%.
-- Efectivo solo si el cliente elige **San Juan** (retiro o envío a domicilio en San Juan).
+- Efectivo solo si el cliente elige **San Juan** (retiro en el local o Uber Moto con envío a cotizar).
 - Otra provincia: pide DNI, provincia, localidad, código postal, calle, número, piso/depto y si es a domicilio o sucursal del Correo.
 - Productos con `precio: null` se muestran como "Consultá el precio" y entran al pedido como "a confirmar".
 - El carrito y los datos del cliente quedan guardados en su navegador.

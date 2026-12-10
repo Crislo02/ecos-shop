@@ -83,7 +83,7 @@
         ${priceBlock(p, true)}${colors}
         <div class="buy"><div class="qty"><button data-q="-1" aria-label="Menos">−</button><span>${qty}</span><button data-q="1" aria-label="Más">+</button></div>
           <button class="btn" id="addBtn" ${p.stock ? "" : "disabled"}>${p.stock ? "Agregar al carrito" : "Sin stock"}</button></div>
-        <div class="promo">Llevando 2: <b>15% OFF</b> · Llevando 3 o más: <b>20% OFF</b> en toda la tienda. Envío gratis a todo el país.</div>
+        <div class="promo">Llevando 2: <b>15% OFF</b> · Llevando 3 o más: <b>20% OFF</b> en toda la tienda. Envío gratis al resto del país.</div>
         ${p.descripcion ? `<div class="desc">${p.descripcion}</div>` : ""}</div></div>`;
   }
   $("#productModal").addEventListener("click", e => {
@@ -152,7 +152,7 @@
       <div class="tbox"><div class="lbl">Total pagando por transferencia</div><div class="big">${money(t.total)}</div>
       <div class="small">Con tarjeta: ${money(tc.total)} · ${C.cuotasSinInteres} cuotas sin interés de ${money(tc.total / C.cuotasSinInteres)}</div></div>
       ${t.pending ? `<div class="small" style="margin-bottom:8px">Hay productos con precio a confirmar: te lo pasamos por WhatsApp.</div>` : ""}
-      <div class="small" style="margin-bottom:10px">Envío gratis a todo el país.</div>
+      <div class="small" style="margin-bottom:10px">Envío gratis al resto del país. En San Juan: retiro sin cargo o Uber Moto (se cotiza).</div>
       <button class="btn block" id="toCheckout">Continuar</button>`;
   }
 
@@ -160,9 +160,9 @@
   const METODOS = [
     { id: "transferencia", n: "Transferencia bancaria", s: () => `${C.descuentoTransferencia * 100}% OFF` },
     { id: "efectivo", n: "Efectivo", s: () => `${C.descuentoEfectivo * 100}% OFF · solo en San Juan` },
-    { id: "debito", n: "Tarjeta de débito", s: () => "Te enviamos un link de pago" },
-    { id: "credito", n: `Tarjeta de crédito`, s: () => `Hasta ${C.cuotasSinInteres} cuotas sin interés` },
-    { id: "mercadopago", n: "Mercado Pago", s: () => "Dinero en cuenta o tarjeta, con link de pago" },
+    { id: "debito", n: "Tarjeta de débito", s: () => "Te enviamos un link de pago de Mercado Pago" },
+    { id: "credito", n: `Tarjeta de crédito`, s: () => `Hasta ${C.cuotasSinInteres} cuotas sin interés con link de pago` },
+    { id: "mercadopago", n: "Dinero en cuenta de Mercado Pago", s: () => "Te enviamos un link de pago" },
   ];
   const fv = k => form[k] ?? "";
   const inp = (k, label, attrs = "") => `<div class="field" data-f="${k}"><label for="f_${k}">${label}</label><input id="f_${k}" name="${k}" value="${esc(fv(k))}" ${attrs}></div>`;
@@ -175,7 +175,7 @@
     if (!sj && form.pago === "efectivo") form.pago = "";
     let entrega = "";
     if (sj) {
-      entrega = `<div class="choices">${choice("entregaSJ", "retiro", "Retiro", C.sanJuan.retiro)}${choice("entregaSJ", "envio", C.sanJuan.envio, "Te lo llevamos")}</div>`;
+      entrega = `<div class="choices">${choice("entregaSJ", "retiro", "Retiro en el local", C.sanJuan.direccionRetiro ? `Sin cargo · ${esc(C.sanJuan.direccionRetiro)}` : C.sanJuan.retiro)}${choice("entregaSJ", "envio", C.sanJuan.envio, C.sanJuan.envioDetalle)}</div>`;
       if (fv("entregaSJ") === "envio") entrega += `<div style="margin-top:10px">${inp("calle", "Calle y número", 'autocomplete="street-address"')}
         <div class="field" data-f="depto"><label for="f_depto">Departamento</label><select id="f_depto" name="depto"><option value="">Elegí…</option>${DEPTOS_SJ.map(d => `<option ${fv("depto") === d ? "selected" : ""}>${d}</option>`).join("")}</select></div>
         ${inp("barrio", "Barrio / referencias (opcional)")}</div>`;
@@ -216,12 +216,17 @@
       <div class="tot"><span>Subtotal</span><span>${money(t.sub)}</span></div>
       ${t.rate ? `<div class="tot disc"><span>Descuento por cantidad (${t.rate * 100}%)</span><span>−${money(t.dCant)}</span></div>` : ""}
       ${t.payRate ? `<div class="tot disc"><span>Descuento ${mo.n.toLowerCase()} (${t.payRate * 100}%)</span><span>−${money(t.dPago)}</span></div>` : ""}
-      <div class="tot"><span>Envío</span><span>Gratis</span></div>
+      <div class="tot"><span>Envío</span><span>${envioTxt()}</span></div>
       <div class="tot main"><span>Total${form.pago ? "" : " por transferencia"}</span><span>${money(t.total)}${t.pending ? " + a confirmar" : ""}</span></div>
       <button class="btn wa block" id="sendWa" style="margin-top:10px">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.6.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2s.2-1.1.2-1.2-.2-.2-.4-.3z"/></svg>
         Enviar pedido por WhatsApp</button>
       <div class="small" style="text-align:center;margin-top:6px">Te respondemos para confirmar stock, pago y envío.</div>`;
+  }
+
+  function envioTxt() {
+    if (form.zona === "sanjuan") return form.entregaSJ === "envio" ? "A cotizar" : form.entregaSJ === "retiro" ? "Sin cargo" : "—";
+    return "Gratis";
   }
 
   function validate() {
@@ -253,13 +258,13 @@
     L.push("", `Subtotal: ${money(t.sub)}`);
     if (t.rate) L.push(`Descuento por cantidad (${t.rate * 100}%): −${money(t.dCant)}`);
     if (t.payRate) L.push(`Descuento ${mo.n.toLowerCase()} (${t.payRate * 100}%): −${money(t.dPago)}`);
-    L.push(`Envío: gratis`, `*Total: ${money(t.total)}*${t.pending ? " + productos a confirmar" : ""}`, "");
+    L.push(`Envío: ${envioTxt().toLowerCase()}`, `*Total: ${money(t.total)}*${t.pending ? " + productos a confirmar" : ""}`, "");
     let pago = mo.n;
     if (form.pago === "credito") pago += ` (hasta ${C.cuotasSinInteres} cuotas sin interés de ${money(t.total / C.cuotasSinInteres)})`;
     L.push(`*Forma de pago:* ${pago}`);
     if (form.zona === "sanjuan") {
-      if (form.entregaSJ === "retiro") L.push(`*Entrega:* Retiro en San Juan`);
-      else L.push(`*Entrega:* Envío a domicilio en San Juan`, `Dirección: ${form.calle}, ${form.depto}${form.barrio ? ` (${form.barrio})` : ""}`);
+      if (form.entregaSJ === "retiro") L.push(`*Entrega:* Retiro en el local`);
+      else L.push(`*Entrega:* Uber Moto en San Juan (envío a cotizar)`, `Dirección: ${form.calle}, ${form.depto}${form.barrio ? ` (${form.barrio})` : ""}`);
     } else {
       L.push(`*Entrega:* ${form.envioTipo === "sucursal" ? "Retiro en sucursal de Correo Argentino" : "Envío a domicilio por Correo Argentino"}`,
         `Dirección: ${form.calle} ${form.numero}${form.piso ? `, ${form.piso}` : ""}`,
