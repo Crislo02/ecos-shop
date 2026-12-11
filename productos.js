@@ -254,6 +254,7 @@ window.PRODUCTOS = [
     "precio": 73800,
     "antes": null,
     "imagenes": [
+      "img/kit-20w-lightning-caja.jpg",
       "img/kit-20w-lightning-1.jpg",
       "img/kit-20w-lightning-2.jpg",
       "img/kit-20w-lightning-3.jpg",
@@ -271,6 +272,7 @@ window.PRODUCTOS = [
     "precio": 66800,
     "antes": null,
     "imagenes": [
+      "img/kit-20w-c-caja.jpg",
       "img/kit-20w-c-1.jpg",
       "img/kit-20w-c-2.jpg",
       "img/kit-20w-c-3.jpg",
