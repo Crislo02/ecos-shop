@@ -31,7 +31,7 @@
   const offPct = p => p.antes && p.precio ? Math.round((1 - p.precio / p.antes) * 100) : 0;
 
   // ---------- Catálogo ----------
-  const CATS = [...new Set(PRODS.map(p => p.categoria))];
+  let CATS = [...new Set(PRODS.map(p => p.categoria))];
   let filtro = "Todos";
 
   function renderNav() {
@@ -363,10 +363,27 @@
           (p.colores || []).forEach(c => { if (has(c.sku)) { const x = S[c.sku]; if (typeof x.stock === "number") c.stock = x.stock > 0; if (x.precio > 0) p.precio = x.precio; } });
           if (p.colores && p.colores.every(c => c.stock === false)) p.stock = false; else if (p.colores) p.stock = true;
         });
+        // Kits armados en la app que no están en productos.js
+        const known = new Set();
+        window.PRODUCTOS.forEach(p => { if (p.sku) known.add(p.sku); (p.colores || []).forEach(c => c.sku && known.add(c.sku)); });
+        const imgOf = sku => { for (const p of window.PRODUCTOS) { if (p.sku === sku) return p.imagenes || []; const c = (p.colores || []).find(c => c.sku === sku); if (c) return c.imagenes || []; } return []; };
+        const nameOf = sku => { for (const p of window.PRODUCTOS) { if (p.sku === sku) return p.nombre; const c = (p.colores || []).find(c => c.sku === sku); if (c) return p.nombre + " · " + c.nombre; } return ""; };
+        Object.keys(S).forEach(k => {
+          const x = S[k]; if (known.has(k) || !Array.isArray(x.kit) || x.visible === false || !x.nombre) return;
+          const comps = x.kit.filter(c => c && c.sku);
+          const imgs = [].concat(...comps.map(c => imgOf(c.sku).slice(0, 2)));
+          const lis = comps.map(c => `<li>${Math.max(1, +c.q || 1)} x ${esc(nameOf(c.sku) || c.sku)}</li>`).join("");
+          window.PRODUCTOS.push({ id: "kit-" + slug(k), sku: k, nombre: String(x.nombre), categoria: "Kits", precio: x.precio > 0 ? x.precio : null, antes: x.antes > 0 ? x.antes : null,
+            stock: typeof x.stock === "number" ? x.stock > 0 : true, visible: true, sinDescuentoCantidad: true, imagenes: imgs,
+            descripcion: `<p><strong>Kit armado para regalar o tener todo listo.</strong></p><h3>Incluye</h3><ul>${lis}</ul>` });
+        });
         PRODS = window.PRODUCTOS.filter(p => p.visible !== false);
+        CATS = [...new Set(PRODS.map(p => p.categoria))]; renderNav(); renderFilters();
         byId = Object.fromEntries(window.PRODUCTOS.map(p => [p.id, p]));
+        cart = load(KEY, []).filter(l => byId[l.id]); updateBadge();
         renderGrid();
         if (!$("#drawer").hidden && view === "cart") drawCart();
+        if ($("#productModal").hidden) route();
       }).catch(() => clearTimeout(to));
   }
 })();
