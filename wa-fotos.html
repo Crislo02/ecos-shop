@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Fotos para WhatsApp</title></head>
+<body style="font-family:sans-serif;background:#111;color:#eee;padding:20px">
+<p id="s">Preparando fotos…</p>
+<script>
+(async () => {
+  const s = document.getElementById('s');
+  const list = decodeURIComponent(location.hash.slice(1)).split(',').filter(Boolean);
+  const imgs = {}, bufs = [];
+  for (const p of list) {
+    try { const b = await (await fetch(p)).arrayBuffer(); imgs[p] = b; bufs.push(b); } catch (e) {}
+  }
+  if (window.opener) { window.opener.postMessage({ imgs }, 'https://web.whatsapp.com', bufs); s.textContent = 'Listo: ' + Object.keys(imgs).length + ' fotos enviadas a WhatsApp. Podés cerrar esta ventana.'; }
+  else s.textContent = 'Abrí esta página desde WhatsApp Web.';
+})();
+</script></body></html>
