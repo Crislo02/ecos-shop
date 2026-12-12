@@ -31,13 +31,38 @@
   const offPct = p => p.antes && p.precio ? Math.round((1 - p.precio / p.antes) * 100) : 0;
 
   // ---------- Catálogo ----------
-  let CATS = [...new Set(PRODS.map(p => p.categoria))];
+  const orderCats = list => { const ord = C.categorias || []; const u = [...new Set(list)]; return u.sort((x, y) => { const i = ord.indexOf(x), j = ord.indexOf(y); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j); }); };
+  let CATS = orderCats(PRODS.map(p => p.categoria));
   let filtro = "Todos";
 
-  function renderNav() {
-    $("#nav").innerHTML = CATS.map(c => `<a href="#cat-${slug(c)}" data-cat="${esc(c)}">${esc(c)}</a>`).join("");
-    $("#nav").onclick = e => { const a = e.target.closest("a"); if (!a) return; e.preventDefault(); setFiltro("Todos"); document.getElementById("cat-" + slug(a.dataset.cat))?.scrollIntoView({ behavior: "smooth" }); };
+  // ---------- Menú ----------
+  function goCat(c) {
+    closeMenus(); setFiltro("Todos");
+    const el = document.getElementById("cat-" + slug(c)); if (el) el.scrollIntoView({ behavior: "smooth" });
   }
+  function catThumb(c) { const p = PRODS.find(x => x.categoria === c && cover(x)); return p ? cover(p) : ""; }
+  function renderNav() {
+    const tiles = CATS.map(c => { const n = PRODS.filter(p => p.categoria === c).length;
+      return `<button class="mtile" data-cat="${esc(c)}">${catThumb(c) ? `<img src="${esc(catThumb(c))}" alt="" loading="lazy">` : `<span class="nophoto">ecos.</span>`}<span><b>${esc(c)}</b><small>${n} producto${n > 1 ? "s" : ""}</small></span></button>`; }).join("");
+    $("#megaIn").innerHTML = tiles + `<button class="mtile all" data-cat="__all"><span><b>Ver todos los productos</b><small>${PRODS.length} productos</small></span></button>`;
+    $("#mnavCats").innerHTML = CATS.map(c => `<button data-cat="${esc(c)}">${esc(c)}</button>`).join("");
+  }
+  function closeMenus() {
+    $("#mega").hidden = true; $("#prodBtn").setAttribute("aria-expanded", "false");
+    $("#mnav").hidden = true; $("#burger").setAttribute("aria-expanded", "false"); $("#burger").classList.remove("on");
+  }
+  $("#prodBtn").addEventListener("click", e => { e.stopPropagation(); const open = $("#mega").hidden; closeMenus(); $("#mega").hidden = !open; $("#prodBtn").setAttribute("aria-expanded", String(open)); });
+  let ddTimer;
+  $("#navDd").addEventListener("mouseenter", () => { if (!matchMedia("(hover:hover)").matches) return; clearTimeout(ddTimer); $("#mega").hidden = false; $("#prodBtn").setAttribute("aria-expanded", "true"); });
+  $("#navDd").addEventListener("mouseleave", () => { if (!matchMedia("(hover:hover)").matches) return; ddTimer = setTimeout(() => { $("#mega").hidden = true; $("#prodBtn").setAttribute("aria-expanded", "false"); }, 180); });
+  $("#burger").addEventListener("click", e => { e.stopPropagation(); const open = $("#mnav").hidden; closeMenus(); $("#mnav").hidden = !open; $("#burger").setAttribute("aria-expanded", String(open)); $("#burger").classList.toggle("on", open); });
+  document.addEventListener("click", e => {
+    const t = e.target.closest("[data-cat]");
+    if (t && (t.closest("#mega") || t.closest("#mnav"))) { const c = t.dataset.cat; if (c === "__all") { closeMenus(); setFiltro("Todos"); $("#catalogo").scrollIntoView({ behavior: "smooth" }); } else goCat(c); return; }
+    const g = e.target.closest("[data-go]");
+    if (g) { e.preventDefault(); closeMenus(); const id = g.dataset.go; if (id === "top") window.scrollTo({ top: 0, behavior: "smooth" }); else document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }); return; }
+    if (!e.target.closest("#mega") && !e.target.closest("#mnav")) closeMenus();
+  });
   function setFiltro(f) { filtro = f; renderFilters(); renderGrid(); }
   function renderFilters() {
     $("#filters").innerHTML = ["Todos", ...CATS].map(c => `<button class="chip ${c === filtro ? "on" : ""}" data-f="${esc(c)}">${esc(c)}</button>`).join("");
@@ -344,7 +369,43 @@
   $("#footContact").innerHTML = `${num ? `<a href="https://wa.me/${num}" target="_blank" rel="noopener">WhatsApp</a><br><a href="https://wa.me/${num}?text=${encodeURIComponent("Hola! Quiero usar el botón de arrepentimiento para mi pedido N° ")}" target="_blank" rel="noopener">Botón de arrepentimiento</a><br>` : ""}<a href="https://instagram.com/${esc(C.instagram)}" target="_blank" rel="noopener">@${esc(C.instagram)}</a>`;
   $("#year").textContent = new Date().getFullYear();
 
-  renderNav(); renderFilters(); renderGrid(); updateBadge(); route();
+  function renderHow() {
+    const p = byId["ecos-pro-2"] || PRODS.find(x => x.precio) || PRODS[0];
+    const pr = p.precio || 0, tr = transf(pr), two = p.pack ? p.pack.precio : pr * 2 * 0.85, twoT = transf(two);
+    const cuota = n => money(n / C.cuotasSinInteres);
+    const sj = C.sanJuan || {}, tf = C.transferencia || {};
+    const S = [
+      { t: "Elegí tu producto", d: `Tocá el producto para ver fotos, colores y precio. Elegí la cantidad y tocá <b>Agregar al carrito</b>.`,
+        ej: `Ejemplo: entrás a <b>${esc(p.nombre)}</b> y lo agregás. Por transferencia sale ${money(tr)}${p.pack ? ` y si llevás ${p.pack.cantidad}, ${money(twoT)} los dos` : ""}.`,
+        m: `<div class="mk mk-card"><img src="${esc(cover(p))}" alt=""><div><div class="mk-n">${esc(p.nombre)}</div><div class="mk-pb">${money(tr)}<small>pagando por transferencia</small></div><div class="mk-btn">Agregar al carrito</div></div></div>` },
+      { t: "Revisá tu carrito", d: `Arriba a la derecha está el carrito. Ahí cambiás cantidades y ves el total con cada forma de pago.`,
+        ej: p.pack ? `Ejemplo: con ${p.pack.cantidad} ${esc(p.nombre.split(" (")[0])} el total es ${money(twoT)} por transferencia, o ${money(two)} con tarjeta en ${C.cuotasSinInteres} cuotas de ${cuota(two)}.` : `Ejemplo: con 2 productos tenés 15% OFF automático.`,
+        m: `<div class="mk"><div class="mk-line"><img src="${esc(cover(p))}" alt=""><span>${esc(p.nombre.split(" (")[0])}<small>Cantidad: 2</small></span><b>${money(two)}</b></div><div class="mk-tot"><small>Total pagando por transferencia</small>${money(twoT)}</div></div>` },
+      { t: "Completá tus datos", d: `Nombre, teléfono y dónde estás. No hace falta crear cuenta.`,
+        ej: `<b>Si sos de San Juan:</b> retirás gratis${sj.direccionRetiro ? ` en ${esc(sj.direccionRetiro)}` : " en el local"} o te lo mandamos por Uber Moto (te cotizamos el envío).<br><b>Si sos de otra provincia:</b> ponés DNI, dirección y código postal, y te llega gratis por Correo Argentino en 4 a 6 días hábiles.`,
+        m: `<div class="mk"><div class="mk-in">Juan Pérez</div><div class="mk-in">264 512 3456</div><div class="mk-seg"><span class="on">San Juan</span><span>Otra provincia</span></div></div>` },
+      { t: "Elegí cómo pagar", d: `Vas a ver el total exacto de cada opción antes de enviar el pedido.`,
+        ej: `<b>Transferencia:</b> 20% OFF${tf.alias ? ` (alias ${esc(tf.alias)})` : ""}. <b>Efectivo:</b> 20% OFF, solo en San Juan. <b>Débito o crédito:</b> hasta ${C.cuotasSinInteres} cuotas sin interés, te mandamos un link de pago de Mercado Pago.`,
+        m: `<div class="mk"><div class="mk-pay on"><i></i>Transferencia<b class="red">${money(tr)}</b></div><div class="mk-pay"><i></i>Crédito ${C.cuotasSinInteres} cuotas<b>${money(pr)}</b></div><div class="mk-pay"><i></i>Débito<b>${money(pr)}</b></div></div>` },
+      { t: "Enviá el pedido por WhatsApp", d: `Tocá <b>Enviar pedido por WhatsApp</b>: se abre el chat con todo el pedido ya escrito. Solo tenés que mandarlo.`,
+        ej: `Te respondemos confirmando el stock. Si pagás por transferencia, nos mandás el comprobante; si es con tarjeta, te pasamos el link de pago. Después te pasamos el código de seguimiento o coordinamos el retiro.`,
+        m: `<div class="mk mk-wa"><div class="mk-bub"><b>Nuevo pedido · Ecos Shop</b><br>Pedido N° EC-1212-1630<br>• 1 x ${esc(p.nombre.split(" (")[0])} — ${money(pr)}<br>Descuento transferencia (20%)<br><b>Total: ${money(tr)}</b><br>Entrega: retiro en el local<span class="mk-time">16:30 ✓✓</span></div></div>` },
+    ];
+    $("#steps").innerHTML = S.map((s, i) => `<li class="step-card"><div class="step-txt"><span class="step-n">${i + 1}</span><h3>${s.t}</h3><p>${s.d}</p><p class="step-ej">${s.ej}</p></div><div class="step-mk" aria-hidden="true">${s.m}</div></li>`).join("");
+    const num = String(C.whatsapp || "").replace(/\D/g, "");
+    if (num) $("#howWa").href = `https://wa.me/${num}?text=${encodeURIComponent("Hola! Tengo una duda sobre cómo comprar en la web")}`; else $("#howWa").remove();
+  }
+  function renderContact() {
+    const num = String(C.whatsapp || "").replace(/\D/g, ""), sj = C.sanJuan || {};
+    const pretty = num ? "+" + num.replace(/^(\d{2})(\d)(\d{4})(\d{2})(\d{4})$/, "$1 $2 $3 $4-$5") : "";
+    $("#contactGrid").innerHTML = `
+      ${num ? `<a class="ccard" href="https://wa.me/${num}?text=${encodeURIComponent("Hola! Quiero hacer una consulta")}" target="_blank" rel="noopener"><b>WhatsApp</b><span>${pretty}</span><small>Consultas, pedidos y seguimiento</small></a>` : ""}
+      <a class="ccard" href="https://instagram.com/${esc(C.instagram)}" target="_blank" rel="noopener"><b>Instagram</b><span>@${esc(C.instagram)}</span><small>Novedades y promos</small></a>
+      ${sj.direccionRetiro ? `<a class="ccard" href="${esc(sj.mapaRetiro || "#")}" target="_blank" rel="noopener"><b>Retiro en San Juan</b><span>${esc(sj.direccionRetiro)}</span><small>Coordinamos día y horario por WhatsApp · Ver en Google Maps</small></a>` : ""}
+      <div class="ccard"><b>Envíos</b><span>Gratis a todo el país</span><small>Correo Argentino, despacho en 24 h hábiles. En San Juan, Uber Moto.</small></div>`;
+  }
+
+  renderNav(); renderFilters(); renderGrid(); updateBadge(); renderHow(); renderContact(); route();
   syncApp();
 
   // ---------- Stock y precios desde la app de gestión ----------
@@ -378,10 +439,11 @@
             descripcion: `<p><strong>Kit armado para regalar o tener todo listo.</strong></p><h3>Incluye</h3><ul>${lis}</ul>` });
         });
         PRODS = window.PRODUCTOS.filter(p => p.visible !== false);
-        CATS = [...new Set(PRODS.map(p => p.categoria))]; renderNav(); renderFilters();
+        CATS = orderCats(PRODS.map(p => p.categoria)); renderNav(); renderFilters();
         byId = Object.fromEntries(window.PRODUCTOS.map(p => [p.id, p]));
         cart = load(KEY, []).filter(l => byId[l.id]); updateBadge();
         renderGrid();
+        renderHow();
         if (!$("#drawer").hidden && view === "cart") drawCart();
         if ($("#productModal").hidden) route();
       }).catch(() => clearTimeout(to));

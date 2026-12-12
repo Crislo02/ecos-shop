@@ -29,23 +29,39 @@
 
 <div class="topbar"><div class="mq"><span>Envío gratis a todo el país</span><span>Hasta 3 cuotas sin interés</span><span>En San Juan: retiro en el local o Uber Moto</span><span>20% OFF pagando por transferencia</span><span>Ecos Pro 2: $23.000 o $40.000 los dos por transferencia</span><span>Accesorios: llevando 2, 15% OFF · 3 o más, 20% OFF</span></div></div>
 
-<header class="header">
+<header class="header" id="inicio">
   <div class="wrap header-in">
-    <a href="#" class="logo" aria-label="Ecos Shop, inicio"><img src="img/logo.png" alt="Ecos"></a>
-    <nav class="nav" id="nav"></nav>
+    <button class="burger" id="burger" aria-label="Abrir menú" aria-expanded="false"><span></span><span></span><span></span></button>
+    <a href="#" class="logo" data-go="top" aria-label="Ecos Shop, inicio"><img src="img/logo.png" alt="Ecos"></a>
+    <nav class="nav" id="nav" aria-label="Menú principal">
+      <a href="#" data-go="top">Inicio</a>
+      <div class="nav-dd" id="navDd">
+        <button class="nav-btn" id="prodBtn" aria-expanded="false" aria-controls="mega">Productos <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <div class="mega" id="mega" hidden><div class="mega-in" id="megaIn"></div></div>
+      </div>
+      <a href="#como-comprar" data-go="como-comprar">¿Cómo comprar?</a>
+      <a href="#contacto" data-go="contacto">Contacto</a>
+    </nav>
     <button class="cart-btn" id="cartBtn" aria-label="Abrir carrito">
       <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg>
       <span class="badge" id="cartCount" hidden>0</span>
     </button>
   </div>
+  <div class="mnav" id="mnav" hidden>
+    <a href="#" data-go="top">Inicio</a>
+    <div class="mnav-lbl">Productos</div>
+    <div class="mnav-cats" id="mnavCats"></div>
+    <a href="#como-comprar" data-go="como-comprar">¿Cómo comprar?</a>
+    <a href="#contacto" data-go="contacto">Contacto</a>
+  </div>
 </header>
 
 <main>
   <section class="hero">
-    <picture>
+    <a href="#producto/ecos-pro-2" class="hero-link" aria-label="Ver Ecos Pro 2"><picture>
       <source media="(max-width: 640px)" srcset="img/banner-cel.jpg">
       <img src="img/banner-pc.jpg" alt="2 Ecos Pro 2 por $40.000 pagando por transferencia · Ecos">
-    </picture>
+    </picture></a>
   </section>
 
   <section class="perks wrap">
@@ -60,13 +76,18 @@
     <div class="grid" id="grid"></div>
   </section>
 
-  <section class="how wrap">
-    <h2>¿Cómo comprar?</h2>
-    <ol>
-      <li><strong>Elegí tus productos</strong> y sumalos al carrito.</li>
-      <li><strong>Completá tus datos</strong> y elegí cómo querés pagar.</li>
-      <li><strong>Enviá el pedido por WhatsApp.</strong> Te respondemos para confirmar stock, pago y envío.</li>
-    </ol>
+  <section class="how" id="como-comprar">
+    <div class="wrap">
+      <h2>¿Cómo comprar?</h2>
+      <p class="how-sub">Comprás en 5 pasos y terminás hablando con nosotros por WhatsApp. No hace falta crear cuenta.</p>
+      <ol class="steps" id="steps"></ol>
+      <div class="how-cta"><a class="btn" href="#producto/ecos-pro-2">Empezar con Ecos Pro 2</a> <a class="btn ghost" id="howWa" target="_blank" rel="noopener">Tengo una duda</a></div>
+    </div>
+  </section>
+
+  <section class="contact wrap" id="contacto">
+    <h2>Contacto</h2>
+    <div class="contact-grid" id="contactGrid"></div>
   </section>
 </main>
 

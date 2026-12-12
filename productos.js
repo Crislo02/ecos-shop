@@ -39,7 +39,7 @@ window.PRODUCTOS = [
   {
     "id": "flip-6",
     "nombre": "Parlante Flip 6 USB-C",
-    "categoria": "Parlantes",
+    "categoria": "Parlantes JBL",
     "precio": 72900,
     "antes": null,
     "destacado": true,
@@ -168,7 +168,7 @@ window.PRODUCTOS = [
     "id": "cargador-20w",
     "sku": "ECOS-CABEZAL20WCE-BLANCO-7493",
     "nombre": "Cargador 20W USB-C · Carga rápida",
-    "categoria": "Cargadores y cables",
+    "categoria": "Cargadores",
     "precio": 36900,
     "antes": null,
     "imagenes": [
@@ -184,7 +184,7 @@ window.PRODUCTOS = [
     "id": "cable-c-c",
     "sku": "ECOS-CABLEDECARGA-BLANCO-1214",
     "nombre": "Cable USB-C a USB-C · Carga rápida",
-    "categoria": "Cargadores y cables",
+    "categoria": "Cables",
     "precio": 29900,
     "antes": null,
     "imagenes": [
@@ -199,7 +199,7 @@ window.PRODUCTOS = [
     "id": "cable-c-lightning",
     "sku": "ECOS-CABLEDECARGA-BLANCO-1267",
     "nombre": "Cable USB-C a Lightning · Carga rápida",
-    "categoria": "Cargadores y cables",
+    "categoria": "Cables",
     "precio": 36900,
     "antes": null,
     "imagenes": [
@@ -216,7 +216,7 @@ window.PRODUCTOS = [
     "id": "cable-usb-lightning",
     "sku": "ECOS-CABLEDECONEC-BLANCO-1249",
     "nombre": "Cable USB a Lightning",
-    "categoria": "Cargadores y cables",
+    "categoria": "Cables",
     "precio": 29900,
     "antes": null,
     "imagenes": [
@@ -233,7 +233,7 @@ window.PRODUCTOS = [
     "id": "bateria-magsafe",
     "sku": "ECOS-BATTERYPACKM-BLANCO-1760",
     "nombre": "Batería MagSafe inalámbrica",
-    "categoria": "Cargadores y cables",
+    "categoria": "Cargadores",
     "precio": 42900,
     "antes": 53000,
     "imagenes": [
@@ -250,7 +250,7 @@ window.PRODUCTOS = [
     "id": "kit-20w-lightning",
     "sku": "ECOS-KIT20W-LIGHTNING",
     "nombre": "Kit Cargador 20W + Cable USB-C a Lightning",
-    "categoria": "Cargadores y cables",
+    "categoria": "Kits",
     "precio": 73800,
     "antes": null,
     "imagenes": [
@@ -268,7 +268,7 @@ window.PRODUCTOS = [
     "id": "kit-20w-c",
     "sku": "ECOS-KIT20W-USBC",
     "nombre": "Kit Cargador 20W + Cable USB-C a USB-C",
-    "categoria": "Cargadores y cables",
+    "categoria": "Kits",
     "precio": 66800,
     "antes": null,
     "imagenes": [
@@ -286,7 +286,7 @@ window.PRODUCTOS = [
     "id": "funda-magsafe",
     "sku": "ECOS-FUNDAMAGSAFE-TRANSPARENTE-6278",
     "nombre": "Funda transparente MagSafe (consultá modelos)",
-    "categoria": "Fundas y protección",
+    "categoria": "Fundas",
     "precio": 25900,
     "antes": null,
     "visible": true,
@@ -302,7 +302,7 @@ window.PRODUCTOS = [
   {
     "id": "protector-camara",
     "nombre": "Protector de cámara iPhone (todos los modelos)",
-    "categoria": "Fundas y protección",
+    "categoria": "Protectores y vidrios",
     "precio": 23900,
     "antes": null,
     "visible": true,
@@ -351,7 +351,7 @@ window.PRODUCTOS = [
     "id": "vidrio-antiespia",
     "sku": "ECOS-VIDRIOTEMPLA-OSCURO-5934",
     "nombre": "Vidrio templado antiespía · Oscuro",
-    "categoria": "Fundas y protección",
+    "categoria": "Protectores y vidrios",
     "precio": 25900,
     "antes": null,
     "visible": true,

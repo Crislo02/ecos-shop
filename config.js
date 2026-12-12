@@ -9,6 +9,10 @@ window.CONFIG = {
 
   instagram: "ecosshop.ar",
 
+  // Orden de las categorías en el menú "Productos" y en la página.
+  // Una categoría sin productos no se muestra. Las nuevas van al final.
+  categorias: ["Auriculares", "Parlantes JBL", "Kits", "Cargadores", "Cables", "Fundas", "Protectores y vidrios"],
+
   // Descuento pagando por transferencia o en efectivo (0.20 = 20%)
   descuentoTransferencia: 0.20,
   descuentoEfectivo: 0.20,
