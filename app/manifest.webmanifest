@@ -1,0 +1,13 @@
+{
+  "name": "Ecos",
+  "short_name": "Ecos",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0B1020",
+  "theme_color": "#0B1020",
+  "icons": [
+    { "src": "../img/favicon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "../img/ecos-navidad-favicon-1080.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
