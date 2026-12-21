@@ -29,6 +29,7 @@
 
 <div class="topbar"><div class="mq"><span>Envío gratis a todo el país</span><span>Hasta 3 cuotas sin interés</span><span>En San Juan: retiro en el local o Uber Moto</span><span>20% OFF pagando por transferencia</span><span>Ecos Pro 2: $23.000 o $40.000 los dos por transferencia</span><span>Accesorios: llevando 2, 15% OFF · 3 o más, 20% OFF</span></div></div>
 
+<div class="progress" id="progress" aria-hidden="true"></div>
 <header class="header" id="inicio">
   <div class="wrap header-in">
     <button class="burger" id="burger" aria-label="Abrir menú" aria-expanded="false"><span></span><span></span><span></span></button>
@@ -42,6 +43,9 @@
       <a href="#como-comprar" data-go="como-comprar">¿Cómo comprar?</a>
       <a href="#contacto" data-go="contacto">Contacto</a>
     </nav>
+    <button class="icon-btn" id="searchBtn" aria-label="Buscar productos" title="Buscar (tecla /)">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+    </button>
     <button class="cart-btn" id="cartBtn" aria-label="Abrir carrito">
       <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg>
       <span class="badge" id="cartCount" hidden>0</span>
@@ -64,17 +68,19 @@
     </picture></a>
   </section>
 
-  <section class="perks wrap">
-    <div><strong>Envío gratis</strong><span>a todo el país</span></div>
-    <div><strong>3 cuotas</strong><span>sin interés</span></div>
-    <div><strong>20% OFF</strong><span>por transferencia</span></div>
-    <div><strong>Atención</strong><span>por WhatsApp</span></div>
+  <section class="stats wrap" aria-label="Ecos en números">
+        <div class="stat fx-in"><b data-count="3">0</b><span>cuotas sin interés</span></div>
+    <div class="stat fx-in"><b data-count="20" data-suf="%">0</b><span>OFF pagando por transferencia</span></div>
+    <div class="stat fx-in"><b data-count="0" data-txt="$0">$0</b><span>de envío a todo el país</span></div>
+    <div class="stat fx-in"><b data-count="0" data-txt="24/7">24/7</b><span>pedidos por la web, te respondemos por WhatsApp</span></div>
   </section>
 
   <section class="wrap" id="catalogo">
     <div class="filters" id="filters"></div>
     <div class="grid" id="grid"></div>
   </section>
+
+  <div class="bigmq" aria-hidden="true"><div class="bigmq-in" id="bigmq"><span>Envío gratis</span><i>✦</i><span>3 cuotas sin interés</span><i>✦</i><span>20% OFF por transferencia</span><i>✦</i><span>Retiro en San Juan</span><i>✦</i><span>Envío gratis</span><i>✦</i><span>3 cuotas sin interés</span><i>✦</i><span>20% OFF por transferencia</span><i>✦</i><span>Retiro en San Juan</span><i>✦</i></div></div>
 
   <section class="how" id="como-comprar">
     <div class="wrap">
@@ -132,8 +138,24 @@
 
 <div class="toast" id="toast" hidden></div>
 
+<!-- Buscador -->
+<div class="search" id="search" hidden>
+  <div class="modal-bg" data-sclose></div>
+  <div class="search-box" role="dialog" aria-modal="true" aria-label="Buscar productos">
+    <form id="searchForm" class="search-form" autocomplete="off">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+      <input id="searchInput" type="search" placeholder="Buscá: auriculares, parlante, cargador…" aria-label="Buscar" enterkeyhint="search">
+      <button type="button" class="x" data-sclose aria-label="Cerrar">×</button>
+    </form>
+    <div class="search-res" id="searchRes"></div>
+  </div>
+</div>
+
+<button class="totop" id="totop" aria-label="Volver arriba"><svg viewBox="0 0 36 36" width="44" height="44"><circle cx="18" cy="18" r="16" fill="none" stroke="rgba(20,33,61,.12)" stroke-width="2.5"/><circle id="totopRing" cx="18" cy="18" r="16" fill="none" stroke="#C8202F" stroke-width="2.5" stroke-dasharray="100.5" stroke-dashoffset="100.5" transform="rotate(-90 18 18)" stroke-linecap="round"/><path d="M12.5 20l5.5-5.5 5.5 5.5" fill="none" stroke="#14213D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+
 <script src="config.js"></script>
 <script src="productos.js"></script>
 <script src="app.js"></script>
+<script src="fx.js"></script>
 </body>
 </html>

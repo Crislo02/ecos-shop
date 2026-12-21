@@ -36,9 +36,10 @@
   let filtro = "Todos";
 
   // ---------- Menú ----------
-  function goCat(c) {
-    closeMenus(); setFiltro("Todos");
-    const el = document.getElementById("cat-" + slug(c)); if (el) el.scrollIntoView({ behavior: "smooth" });
+  function goCat(c, push = true) {
+    closeMenus(); query = ""; setFiltro(c);
+    if (push) history.replaceState(null, "", c === "Todos" ? location.pathname + location.search : "#categoria/" + slug(c));
+    $("#catalogo").scrollIntoView({ behavior: "smooth" });
   }
   function catThumb(c) { const p = PRODS.find(x => x.categoria === c && cover(x)); return p ? cover(p) : ""; }
   function renderNav() {
@@ -58,30 +59,122 @@
   $("#burger").addEventListener("click", e => { e.stopPropagation(); const open = $("#mnav").hidden; closeMenus(); $("#mnav").hidden = !open; $("#burger").setAttribute("aria-expanded", String(open)); $("#burger").classList.toggle("on", open); });
   document.addEventListener("click", e => {
     const t = e.target.closest("[data-cat]");
-    if (t && (t.closest("#mega") || t.closest("#mnav"))) { const c = t.dataset.cat; if (c === "__all") { closeMenus(); setFiltro("Todos"); $("#catalogo").scrollIntoView({ behavior: "smooth" }); } else goCat(c); return; }
+    if (t && (t.closest("#mega") || t.closest("#mnav"))) { const c = t.dataset.cat; goCat(c === "__all" ? "Todos" : c); return; }
     const g = e.target.closest("[data-go]");
     if (g) { e.preventDefault(); closeMenus(); const id = g.dataset.go; if (id === "top") window.scrollTo({ top: 0, behavior: "smooth" }); else document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }); return; }
     if (!e.target.closest("#mega") && !e.target.closest("#mnav")) closeMenus();
   });
   function setFiltro(f) { filtro = f; renderFilters(); renderGrid(); }
+  let query = "";
   function renderFilters() {
     $("#filters").innerHTML = ["Todos", ...CATS].map(c => `<button class="chip ${c === filtro ? "on" : ""}" data-f="${esc(c)}">${esc(c)}</button>`).join("");
   }
-  function card(p) {
+  function card(p, i) {
     const off = offPct(p);
     const tag = !p.stock ? `<span class="tag out">Sin stock</span>` : off ? `<span class="tag">${off}% OFF</span>` : "";
     const dots = p.colores ? `<div class="dots">${p.colores.map(c => `<i title="${esc(c.nombre)}" style="background:${COLOR_HEX[c.nombre.toLowerCase()] || "#ccc"}"></i>`).join("")}</div>` : "";
-    return `<article class="card" data-id="${p.id}">
-      <div class="ph">${imgTag(cover(p), p.nombre)}${tag}</div>
-      <div class="info"><h3>${esc(p.nombre)}</h3>${dots}${priceBlock(p)}
+    const imgs = p.colores ? ((p.colores.find(c => c.stock !== false) || p.colores[0]).imagenes || []) : (p.imagenes || []);
+    const alt = imgs[1] ? `<img class="alt" src="${esc(imgs[1])}" alt="" loading="lazy">` : "";
+    const quick = p.stock && !p.colores && p.precio != null ? `<button class="qadd" data-qadd="${esc(p.id)}" aria-label="Agregar ${esc(p.nombre)} al carrito"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>` : "";
+    return `<article class="card fx-in" data-id="${p.id}" style="--i:${i || 0}">
+      <div class="ph">${imgTag(cover(p), p.nombre)}${alt}${tag}${quick}</div>
+      <div class="info"><div class="cat-mini">${esc(p.categoria)}</div><h3>${esc(p.nombre)}</h3>${dots}${priceBlock(p)}
       <button class="btn" ${p.stock ? "" : "disabled"}>${p.stock ? "Ver producto" : "Sin stock"}</button></div></article>`;
   }
+  const catRank = c => { const i = CATS.indexOf(c); return i < 0 ? 99 : i; };
+  function sortAll(list) {
+    return list.slice().sort((a, b) => (b.stock ? 1 : 0) - (a.stock ? 1 : 0) || (b.destacado ? 1 : 0) - (a.destacado ? 1 : 0) || catRank(a.categoria) - catRank(b.categoria));
+  }
   function renderGrid() {
-    const cats = filtro === "Todos" ? CATS : [filtro];
-    $("#grid").innerHTML = cats.map(c => {
-      const ps = PRODS.filter(p => p.categoria === c).sort((a, b) => (b.destacado ? 1 : 0) - (a.destacado ? 1 : 0));
-      return `<h2 class="cat-title" id="cat-${slug(c)}">${esc(c)}</h2><div class="cards">${ps.map(card).join("")}</div>`;
-    }).join("");
+    let title, sub, list;
+    if (query) {
+      const r = searchProducts(query);
+      list = r.hits; title = `Resultados para “${esc(query)}”`;
+      sub = r.hits.length ? `${r.hits.length} producto${r.hits.length > 1 ? "s" : ""}${r.hint ? ` · buscamos también <b>${esc(r.hint)}</b>` : ""}` : "No encontramos eso, pero te dejamos lo más pedido.";
+      if (!list.length) list = sortAll(PRODS).slice(0, 4);
+    } else if (filtro === "Todos") {
+      list = sortAll(PRODS); title = "Todos los productos"; sub = `${list.length} productos · envío gratis a todo el país`;
+    } else {
+      list = sortAll(PRODS.filter(p => p.categoria === filtro)); title = esc(filtro); sub = `${list.length} producto${list.length > 1 ? "s" : ""} · <button class="linkish" data-f="Todos">ver todos</button>`;
+    }
+    $("#grid").innerHTML = `<div class="grid-head"><h2 class="cat-title fx-in" id="cat-${slug(query ? "busqueda" : filtro)}">${title}</h2><p class="grid-sub">${sub}</p></div>
+      <div class="cards">${list.map((p, i) => card(p, i)).join("")}</div>`;
+    window.ecosFx && window.ecosFx.refresh();
+  }
+
+  // ---------- Búsqueda tolerante (errores de tipeo y sinónimos) ----------
+  const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+  const STOP = new Set("de del la las el los un una unos unas para con sin y o a en por mi me quiero busco tenes tienen hay que".split(" "));
+  const GROUPS = {
+    auriculares: "auriculares auricular cascos casco auris auri audifonos audifono airpods airpod pods earbuds buds headphones headset inalambricos ecos pro ruido anc",
+    parlantes: "parlantes parlante bocina bocinas altavoz altavoces speaker speakers bafle bafles jbl flip sonido musica radio",
+    cargadores: "cargadores cargador cabezal cabezales fuente fuentes adaptador enchufe 20w cubo carga rapida",
+    cables: "cables cable cordon lightning usb usbc tipo c typec conector",
+    bateria: "bateria baterias powerbank power bank magsafe externa portatil pila",
+    fundas: "fundas funda case carcasa cover estuche",
+    protectores: "protectores protector vidrios vidrio templado mica glass film pantalla antiespia privacidad camara lente lentes",
+    kits: "kits kit combo combos pack set regalo regalos"
+  };
+  const G = Object.fromEntries(Object.entries(GROUPS).map(([k, v]) => [k, v.split(" ")]));
+  function lev(x, y) {
+    if (x === y) return 0; const m = x.length, n = y.length; if (!m || !n) return m || n;
+    let prev = Array.from({ length: n + 1 }, (_, j) => j);
+    for (let i = 1; i <= m; i++) { const cur = [i]; for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (x[i - 1] === y[j - 1] ? 0 : 1)); prev = cur; }
+    return prev[n];
+  }
+  function sim(q, w) {
+    if (q === w) return 1;
+    if (q.length >= 2 && w.startsWith(q)) return 0.92;
+    if (q.length >= 4 && (w.includes(q) || q.includes(w) && w.length >= 4)) return 0.85;
+    if (q.length < 3) return 0;
+    const d = lev(q, w), L = Math.max(q.length, w.length), r = 1 - d / L;
+    return (d <= (q.length <= 4 ? 1 : 2)) ? Math.max(r, 0.75) : r;
+  }
+  function groupsOfWords(words, th) { const out = new Set(); words.forEach(t => Object.keys(G).forEach(g => { if (G[g].some(w => sim(t, w) >= th)) out.add(g); })); return out; }
+  let docCache = new Map();
+  function docOf(p) {
+    if (docCache.has(p)) return docCache.get(p);
+    const words = norm([p.nombre, p.categoria, (p.colores || []).map(c => c.nombre).join(" "), p.tags || ""].join(" ")).split(" ").filter(Boolean);
+    const desc = norm(String(p.descripcion || "").replace(/<[^>]+>/g, " ")).split(" ").filter(w => w.length > 2 && !STOP.has(w));
+    const d = { words, desc: [...new Set(desc)], groups: groupsOfWords(words, 1) };
+    if (p.categoria === "Kits") ["cargadores", "cables"].forEach(g => d.groups.add(g));
+    docCache.set(p, d); return d;
+  }
+  function searchProducts(q) {
+    docCache = new Map();
+    const toks = norm(q).split(" ").filter(t => t && !STOP.has(t));
+    if (!toks.length) return { hits: [] };
+    let hintG = new Set();
+    const scored = PRODS.map(p => {
+      const d = docOf(p); let tot = 0, mx = 0, nm = 0;
+      toks.forEach(t => {
+        let best = 0; d.words.forEach(w => { best = Math.max(best, sim(t, w)); }); nm = Math.max(nm, best);
+        d.desc.forEach(w => { best = Math.max(best, sim(t, w) * 0.85); });
+        const tg = groupsOfWords([t], 0.78);
+        tg.forEach(g => { if (d.groups.has(g)) { best = Math.max(best, 0.95); hintG.add(g); } });
+        tot += best; mx = Math.max(mx, best);
+      });
+      const s = 0.6 * mx + 0.4 * tot / toks.length; return { p, s, r: s + (nm >= 0.9 ? 0.15 : 0) };
+    }).filter(x => x.s >= 0.72).sort((a, b) => b.r - a.r || (b.p.stock ? 1 : 0) - (a.p.stock ? 1 : 0));
+    const qn = norm(q); const hint = [...hintG].filter(g => g !== qn && !qn.includes(g.slice(0, 5))).join(", ");
+    return { hits: scored.map(x => x.p), hint };
+  }
+  function doSearch(q, scroll = true) {
+    query = String(q || "").trim(); if (!query) filtro = "Todos";
+    renderFilters(); renderGrid(); closeSearch();
+    if (scroll) $("#catalogo").scrollIntoView({ behavior: "smooth" });
+  }
+  function openSearch() {
+    $("#search").hidden = false; document.body.classList.add("srch-open");
+    const i = $("#searchInput"); i.value = query; setTimeout(() => i.focus(), 30); liveSearch();
+  }
+  function closeSearch() { $("#search").hidden = true; document.body.classList.remove("srch-open"); }
+  function liveSearch() {
+    const q = $("#searchInput").value.trim(), box = $("#searchRes");
+    if (!q) { box.innerHTML = `<div class="sr-sug">Probá con: ${["auriculares", "parlante", "cargador", "cable", "funda", "vidrio", "kit"].map(s => `<button data-sug="${s}">${s}</button>`).join("")}</div>`; return; }
+    const r = searchProducts(q);
+    box.innerHTML = r.hits.length ? (r.hint ? `<div class="sr-hint">Mostrando ${esc(r.hint)}</div>` : "") + r.hits.slice(0, 6).map(p => `<button class="sr-item" data-sid="${esc(p.id)}"><img src="${esc(cover(p))}" alt=""><span><b>${esc(p.nombre)}</b><small>${esc(p.categoria)}${p.precio != null ? ` · ${money(transf(p.precio))} por transferencia` : ""}</small></span></button>`).join("") + (r.hits.length > 6 ? `<button class="sr-all" data-sall="1">Ver los ${r.hits.length} resultados</button>` : "")
+      : `<div class="sr-empty">No encontramos “${esc(q)}”. <a target="_blank" rel="noopener" href="https://wa.me/${String(C.whatsapp).replace(/\D/g, "")}?text=${encodeURIComponent("Hola! Busco " + q)}">Preguntanos por WhatsApp</a></div>`;
   }
 
   // ---------- Ficha de producto ----------
@@ -121,7 +214,7 @@
     const c = e.target.closest("[data-color]"); if (c) { cur.color = c.dataset.color; cur.img = 0; return drawProduct(); }
     const t = e.target.closest("[data-i]"); if (t) { cur.img = +t.dataset.i; return drawProduct(); }
     const q = e.target.closest("[data-q]"); if (q) { cur.qty = Math.max(1, Math.min(20, cur.qty + +q.dataset.q)); return drawProduct(); }
-    if (e.target.closest("#addBtn")) { addToCart(cur.p.id, cur.color, cur.qty); closeProduct(); openDrawer(); }
+    if (e.target.closest("#addBtn")) { const im = $("#productBody .gal-main img"); window.ecosFx && window.ecosFx.fly(im); addToCart(cur.p.id, cur.color, cur.qty); setTimeout(() => { closeProduct(); openDrawer(); }, window.ecosFx ? 520 : 0); }
   });
 
   // ---------- Carrito ----------
@@ -134,7 +227,7 @@
     const key = id + "|" + (color || "");
     const l = cart.find(x => x.key === key);
     if (l) l.qty = Math.min(20, l.qty + qty); else cart.push({ key, id, color, qty });
-    save(); toast("Agregado al carrito");
+    save(); toast("Agregado al carrito"); window.ecosFx && window.ecosFx.bump();
   }
   function updateBadge() {
     const n = cart.reduce((a, l) => a + l.qty, 0);
@@ -354,12 +447,30 @@
       const y = $("#drawerBody").scrollTop; drawCheckout(); $("#drawerBody").scrollTop = y;
     }
   });
-  $("#filters").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (b) setFiltro(b.dataset.f); });
-  $("#grid").addEventListener("click", e => { const c = e.target.closest(".card"); if (c && byId[c.dataset.id].stock) openProduct(c.dataset.id); });
+  $("#filters").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (b) { query = ""; goCat(b.dataset.f); } });
+  $("#grid").addEventListener("click", e => {
+    const l = e.target.closest(".linkish[data-f]"); if (l) { query = ""; return goCat(l.dataset.f); }
+    const q = e.target.closest("[data-qadd]");
+    if (q) { e.stopPropagation(); const img = q.closest(".card").querySelector(".ph img"); window.ecosFx && window.ecosFx.fly(img); addToCart(q.dataset.qadd, null, 1); return; }
+    const c = e.target.closest(".card"); if (c && byId[c.dataset.id].stock) openProduct(c.dataset.id);
+  });
+  $("#searchBtn").addEventListener("click", e => { e.stopPropagation(); openSearch(); });
+  $("#search").addEventListener("click", e => {
+    if (e.target.closest("[data-sclose]")) return closeSearch();
+    const s = e.target.closest("[data-sug]"); if (s) { $("#searchInput").value = s.dataset.sug; return liveSearch(); }
+    const it = e.target.closest("[data-sid]"); if (it) { closeSearch(); return openProduct(it.dataset.sid); }
+    if (e.target.closest("[data-sall]")) return doSearch($("#searchInput").value);
+  });
+  $("#searchInput").addEventListener("input", liveSearch);
+  $("#searchForm").addEventListener("submit", e => { e.preventDefault(); doSearch($("#searchInput").value); });
+  document.addEventListener("keydown", e => { if ((e.key === "/" || (e.key === "k" && (e.ctrlKey || e.metaKey))) && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); openSearch(); } });
   $("#cartBtn").addEventListener("click", () => openDrawer());
-  document.addEventListener("keydown", e => { if (e.key === "Escape") { closeProduct(); closeDrawer(); } });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") { closeProduct(); closeDrawer(); closeSearch(); } });
   window.addEventListener("hashchange", route);
-  function route() { const m = location.hash.match(/^#producto\/(.+)$/); if (m && byId[m[1]]) openProduct(m[1], false); }
+  function route() {
+    const m = location.hash.match(/^#producto\/(.+)$/); if (m && byId[m[1]]) return openProduct(m[1], false);
+    const c = location.hash.match(/^#categoria\/(.+)$/); if (c) { const cat = CATS.find(x => slug(x) === c[1]); if (cat && filtro !== cat) { filtro = cat; renderFilters(); renderGrid(); setTimeout(() => $("#catalogo").scrollIntoView(), 50); } }
+  }
 
   let tt;
   function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => (t.hidden = true), 2200); }
