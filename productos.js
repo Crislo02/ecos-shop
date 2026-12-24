@@ -17,7 +17,7 @@ window.PRODUCTOS = [
     "sku": "ECOS-APP2-BL-N",
     "nombre": "Ecos Pro 2 (con cancelación de ruido activa)",
     "categoria": "Auriculares",
-    "precio": 28750,
+    "precio": 31250,
     "antes": 64900,
     "destacado": true,
     "imagenes": [
