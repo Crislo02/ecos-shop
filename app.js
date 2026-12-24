@@ -93,7 +93,7 @@
       sub = r.hits.length ? `${r.hits.length} producto${r.hits.length > 1 ? "s" : ""}${r.hint ? ` · buscamos también <b>${esc(r.hint)}</b>` : ""}` : "No encontramos eso, pero te dejamos lo más pedido.";
       if (!list.length) list = sortAll(PRODS).slice(0, 4);
     } else if (filtro === "Todos") {
-      list = sortAll(PRODS); title = "Todos los productos"; sub = `${list.length} productos · envío gratis a todo el país`;
+      list = sortAll(PRODS); title = "Todos los productos"; sub = `${list.length} productos · envíos a todo el país`;
     } else {
       list = sortAll(PRODS.filter(p => p.categoria === filtro)); title = esc(filtro); sub = `${list.length} producto${list.length > 1 ? "s" : ""} · <button class="linkish" data-f="Todos">ver todos</button>`;
     }
@@ -206,7 +206,7 @@
         <div class="buy"><div class="qty"><button data-q="-1" aria-label="Menos">−</button><span>${qty}</span><button data-q="1" aria-label="Más">+</button></div>
           <button class="btn" id="addBtn" ${ok ? "" : "disabled"}>${ok ? "Agregar al carrito" : "Sin stock"}</button></div>
         ${!ok && colObj ? `<a class="btn wa block" style="margin-bottom:12px" target="_blank" rel="noopener" href="https://wa.me/${String(C.whatsapp).replace(/\D/g, "")}?text=${encodeURIComponent(`Hola! ¿Cuándo les entra el ${p.nombre} en color ${color}?`)}">Consultar por WhatsApp</a>` : ""}
-        ${p.sinDescuentoCantidad ? "" : `<div class="promo">Llevando 2: <b>15% OFF</b> · Llevando 3 o más: <b>20% OFF</b>. Envío gratis al resto del país.</div>`}
+        ${p.sinDescuentoCantidad ? "" : `<div class="promo">Llevando 2: <b>15% OFF</b> · Llevando 3 o más: <b>20% OFF</b>. Envíos a todo el país.</div>`}
         ${p.descripcion ? `<div class="desc">${p.descripcion}</div>` : ""}</div></div>`;
   }
   $("#productModal").addEventListener("click", e => {
@@ -277,7 +277,7 @@
       <div class="tbox"><div class="lbl">Total pagando por transferencia</div><div class="big">${money(t.total)}</div>
       <div class="small">Con tarjeta: ${money(tc.total)} · ${C.cuotasSinInteres} cuotas sin interés de ${money(tc.total / C.cuotasSinInteres)}</div></div>
       ${t.pending ? `<div class="small" style="margin-bottom:8px">Hay productos con precio a confirmar: te lo pasamos por WhatsApp.</div>` : ""}
-      <div class="small" style="margin-bottom:10px">Envío gratis al resto del país. En San Juan: retiro sin cargo o Uber Moto (se cotiza).</div>
+      <div class="small" style="margin-bottom:10px">Envíos a todo el país (te cotizamos el envío según tu dirección). En San Juan: retiro sin cargo o Uber Moto (se cotiza).</div>
       <button class="btn block" id="toCheckout">Continuar</button>`;
   }
 
@@ -305,7 +305,7 @@
         <div class="field" data-f="depto"><label for="f_depto">Departamento</label><select id="f_depto" name="depto"><option value="">Elegí…</option>${DEPTOS_SJ.map(d => `<option ${fv("depto") === d ? "selected" : ""}>${d}</option>`).join("")}</select></div>
         ${inp("barrio", "Barrio / referencias (opcional)")}</div>`;
     } else if (otra) {
-      entrega = `<div class="choices">${choice("envioTipo", "domicilio", "Envío a domicilio", "Correo Argentino · gratis")}${choice("envioTipo", "sucursal", "Retiro en sucursal del Correo", "Correo Argentino · gratis")}</div>
+      entrega = `<div class="choices">${choice("envioTipo", "domicilio", "Envío a domicilio", "Correo Argentino · a cotizar")}${choice("envioTipo", "sucursal", "Retiro en sucursal del Correo", "Correo Argentino · a cotizar")}</div>
         <div style="margin-top:10px">${inp("dni", "DNI (lo pide el correo)", 'inputmode="numeric" maxlength="10"')}
         <div class="field" data-f="provincia"><label for="f_provincia">Provincia</label><select id="f_provincia" name="provincia"><option value="">Elegí…</option>${PROVINCIAS.map(d => `<option ${fv("provincia") === d ? "selected" : ""}>${d}</option>`).join("")}</select></div>
         <div class="row2">${inp("localidad", "Localidad / ciudad", 'autocomplete="address-level2"')}${inp("cp", "Código postal", 'inputmode="text" maxlength="8" autocomplete="postal-code"')}</div>
@@ -351,7 +351,7 @@
 
   function envioTxt() {
     if (form.zona === "sanjuan") return form.entregaSJ === "envio" ? "A cotizar" : form.entregaSJ === "retiro" ? "Sin cargo" : "—";
-    return "Gratis";
+    return form.zona === "otra" ? "A cotizar" : "—";
   }
 
   function validate() {
@@ -493,7 +493,7 @@
         ej: p.pack ? `Ejemplo: con ${p.pack.cantidad} ${esc(p.nombre.split(" (")[0])} el total es ${money(twoT)} por transferencia, o ${money(two)} con tarjeta en ${C.cuotasSinInteres} cuotas de ${cuota(two)}.` : `Ejemplo: con 2 productos tenés 15% OFF automático.`,
         m: `<div class="mk"><div class="mk-line"><img src="${esc(cover(p))}" alt=""><span>${esc(p.nombre.split(" (")[0])}<small>Cantidad: 2</small></span><b>${money(two)}</b></div><div class="mk-tot"><small>Total pagando por transferencia</small>${money(twoT)}</div></div>` },
       { t: "Completá tus datos", d: `Nombre, teléfono y dónde estás. No hace falta crear cuenta.`,
-        ej: `<b>Si sos de San Juan:</b> retirás gratis${sj.direccionRetiro ? ` en ${esc(sj.direccionRetiro)}` : " en el local"} o te lo mandamos por Uber Moto (te cotizamos el envío).<br><b>Si sos de otra provincia:</b> ponés DNI, dirección y código postal, y te llega gratis por Correo Argentino en 4 a 6 días hábiles.`,
+        ej: `<b>Si sos de San Juan:</b> retirás sin cargo${sj.direccionRetiro ? ` en ${esc(sj.direccionRetiro)}` : " en el local"} o te lo mandamos por Uber Moto (te cotizamos el envío).<br><b>Si sos de otra provincia:</b> ponés DNI, dirección y código postal, y te lo mandamos por Correo Argentino en 4 a 6 días hábiles (te cotizamos el envío según tu dirección).`,
         m: `<div class="mk"><div class="mk-in">Juan Pérez</div><div class="mk-in">264 512 3456</div><div class="mk-seg"><span class="on">San Juan</span><span>Otra provincia</span></div></div>` },
       { t: "Elegí cómo pagar", d: `Vas a ver el total exacto de cada opción antes de enviar el pedido.`,
         ej: `<b>Transferencia:</b> 20% OFF${tf.alias ? ` (alias ${esc(tf.alias)})` : ""}. <b>Efectivo:</b> 20% OFF, solo en San Juan. <b>Débito o crédito:</b> hasta ${C.cuotasSinInteres} cuotas sin interés, te mandamos un link de pago de Mercado Pago.`,
@@ -513,7 +513,7 @@
       ${num ? `<a class="ccard" href="https://wa.me/${num}?text=${encodeURIComponent("Hola! Quiero hacer una consulta")}" target="_blank" rel="noopener"><b>WhatsApp</b><span>${pretty}</span><small>Consultas, pedidos y seguimiento</small></a>` : ""}
       <a class="ccard" href="https://instagram.com/${esc(C.instagram)}" target="_blank" rel="noopener"><b>Instagram</b><span>@${esc(C.instagram)}</span><small>Novedades y promos</small></a>
       ${sj.direccionRetiro ? `<a class="ccard" href="${esc(sj.mapaRetiro || "#")}" target="_blank" rel="noopener"><b>Retiro en San Juan</b><span>${esc(sj.direccionRetiro)}</span><small>Coordinamos día y horario por WhatsApp · Ver en Google Maps</small></a>` : ""}
-      <div class="ccard"><b>Envíos</b><span>Gratis a todo el país</span><small>Correo Argentino, despacho en 24 h hábiles. En San Juan, Uber Moto.</small></div>`;
+      <div class="ccard"><b>Envíos</b><span>A todo el país</span><small>Correo Argentino, despacho en 24 h hábiles. En San Juan, Uber Moto.</small></div>`;
   }
 
   renderNav(); renderFilters(); renderGrid(); updateBadge(); renderHow(); renderContact(); route();
